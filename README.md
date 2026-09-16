@@ -7,9 +7,9 @@ Advanced research and simulations in quantum mechanics, focusing on the behavior
 - **Documentation:** LaTeX, PDF.
 - **Physics:** Quantum Mechanics, Nanostructures, Schrödinger Equation.
 
-## 📂 Full Simulation Archive
-Due to the size of the COMSOL models and raw data, the complete simulation archive is hosted on Google Drive:
-[Access Full Quantum Archive](https://drive.google.com/drive/folders/1x-bexaL41ur_ni_GY63hd-_0QipsaIIR?usp=sharing)
+## 📂 Access to Raw Data
+Due to the size of the COMSOL models and raw data, the complete simulation archive is stored privately. 
+**Please contact me directly to request access to the full simulation files.**
 
 ## 🚀 Project Organization
 
