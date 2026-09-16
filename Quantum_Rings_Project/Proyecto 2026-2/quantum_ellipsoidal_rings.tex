@@ -1,0 +1,302 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{utf8}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, calc, positioning, patterns, arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% --- Hyperref Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% --- Custom Commands ---
+\newcommand{\mstar}{m^*}
+\newcommand{\areg}{a_{\text{reg}}}
+\newcommand{\rdiff}{r_{\text{diff}}}
+\newcommand{\meff}{m_{\text{eff}}}
+
+\title{\textbf{Two-Electron Concentric Double Quantum Ellipsoidal Rings Under a Two-Impurity Potential}}
+
+\author{
+    \textbf{Theoretical Physics Research Group} \\
+    \small Department of Physics, Faculty of Exact and Natural Sciences \\
+    \small \texttt{author@university.edu}
+}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a theoretical and numerical investigation of a two-electron system confined within concentric double quantum ellipsoidal and super-elliptical rings subject to a symmetric two-impurity Coulomb potential. The multi-particle Hamiltonian incorporates electron-electron electrostatic repulsion, smooth spatial confinement modeled via hyperbolic-tangent boundary profiles, and soft-core regularized donor impurity potentials. A comprehensive analysis of the first five low-lying energy states ($E_1, E_2, E_3, E_4, E_5$) is conducted across four distinct core ellipsoid geometries: (I)~$a=5\text{ nm}, b=5\text{ nm}, n=2$ (circular core), (II)~$a=5\text{ nm}, b=5\text{ nm}, n=3$ (super-circular core), (III)~$a=5\text{ nm}, b=8\text{ nm}, n=3$ (prolate core), and (IV)~$a=8\text{ nm}, b=5\text{ nm}, n=3$ (oblate core). The energy spectrum evolution is tracked as a function of the inter-impurity separation distance ($r_{\text{diff}}$) as the impurities move symmetrically from the central core toward the system boundaries. In addition, theoretical frameworks for external electric ($F_x$) and magnetic ($B$) field perturbations—including paramagnetic and diamagnetic couplings—are incorporated for future electro-optical characterization.
+\end{abstract}
+
+\section{Introduction}
+Semiconductor nanostructures, such as quantum dots (QDs), quantum rings (QRs), and concentric double quantum rings (CDQRs), have attracted significant research interest due to their potential applications in quantum information processing, spintronics, and optoelectronic devices. Concentric double quantum rings offer unique topological properties, permitting tuneable electron localization and quantum interference effects controlled by structural geometries, external magnetic and electric fields, and embedded Coulomb impurities.
+
+In this work, we study a two-electron system confined in a concentric double quantum ellipsoidal ring structure influenced by a pair of donor impurities placed symmetrically along the $x$-axis. The primary focus is the evolution of the lowest five energy states ($E_1$ through $E_5$) under structural modifications of the central ellipsoid core and variable impurity positioning.
+
+\subsection{System Geometry and Physical Parameters}
+The physical domain and structural boundaries are defined through normalized super-elliptical equations. For a given semi-major/minor axis pair $(a,b)$ and power exponent $n$, the boundary profiles for Ring 1 (inner ring core) and Ring 2 (outer ring) are defined as:
+\begin{align}
+    se1_{\text{in}} &= \left( \left|\frac{y}{a_{1,\text{in}}}\right|\right)^{n_1} + \left( \left|\frac{x}{b_{1,\text{in}}}\right|\right)^{n_1}, \quad 
+    se1_{\text{out}} = \left( \left|\frac{x}{a_{1,\text{out}}}\right|\right)^{n_1} + \left( \left|\frac{y}{b_{1,\text{out}}}\right|\right)^{n_1}, \\
+    se2_{\text{in}} &= \left( \left|\frac{x}{a_{2,\text{in}}}\right|\right)^{n_2} + \left( \left|\frac{y}{b_{2,\text{in}}}\right|\right)^{n_2}, \quad 
+    se2_{\text{out}} = \left( \left|\frac{x}{a_{2,\text{out}}}\right|\right)^{n_2} + \left( \left|\frac{y}{b_{2,\text{out}}}\right|\right)^{n_2}.
+\end{align}
+
+The parameters characterizing the base configuration of the concentric double ellipsoidal ring system and impurity arrangement are summarized in Table~\ref{tab:parameters}.
+
+\begin{table}[htbp]
+\centering
+\caption{Physical parameters, geometric dimensions, and potential field definitions for the two-electron concentric double quantum ring system.}
+\label{tab:parameters}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value (nm/SI)} & \textbf{Value (SI Units)} & \textbf{Description / Expression} \\ \midrule
+$a1_{\text{in}}$ & $5\text{ nm}$ & $5\times 10^{-9}\text{ m}$ & Inner semi-axis Ring 1 ($x/y$ axis if $b1_{\text{in}}=a1_{\text{in}}$) \\
+$b1_{\text{in}}$ & $5\text{ nm}$ & $5\times 10^{-9}\text{ m}$ & Inner semi-axis Ring 1 ($y$-axis) \\
+$a1_{\text{out}}$ & $10\text{ nm}$ & $1\times 10^{-8}\text{ m}$ & Outer semi-axis Ring 1 ($x$-axis) \\
+$b1_{\text{out}}$ & $10\text{ nm}$ & $1\times 10^{-8}\text{ m}$ & Outer semi-axis Ring 1 ($y$-axis) \\
+$n_1$ & $2$ & $2$ & Super-ellipse exponent (inner boundary Ring 1) \\
+$n_2$ & $2$ & $2$ & Super-ellipse exponent (outer boundary Ring 1) \\
+$w_1$ & $0.0001$ & $1\times 10^{-4}$ & Hyperbolic tangent ($\tanh$) smoothing for Ring 1 \\ \addlinespace
+$a2_{\text{in}}$ & $16\text{ nm}$ & $1.6\times 10^{-8}\text{ m}$ & Inner semi-axis Ring 2 ($x$-axis) \\
+$b2_{\text{in}}$ & $16\text{ nm}$ & $1.6\times 10^{-8}\text{ m}$ & Inner semi-axis Ring 2 ($y$-axis) \\
+$a2_{\text{out}}$ & $24\text{ nm}$ & $2.4\times 10^{-8}\text{ m}$ & Outer semi-axis Ring 2 ($x$-axis) \\
+$b2_{\text{out}}$ & $24\text{ nm}$ & $2.4\times 10^{-8}\text{ m}$ & Outer semi-axis Ring 2 ($y$-axis) \\
+$n_3$ & $2$ & $2$ & Super-ellipse exponent (inner boundary Ring 2) \\
+$n_4$ & $2$ & $2$ & Super-ellipse exponent (outer boundary Ring 2) \\
+$w_2$ & $0.0001$ & $1\times 10^{-4}$ & Hyperbolic tangent ($\tanh$) smoothing for Ring 2 \\ \addlinespace
+$B$ & $1\text{ T}$ & $1.0\text{ T}$ & External magnetic field \\
+$B_{\text{para}}$ & -- & $1.3842\times 10^{-22}i\text{ J}$ & Paramagnetic coefficient $\left[-i\hbar(-e)B / (2\meff)\right]$ \\
+$B_{\text{dia}}$ & -- & $5.2574\times 10^{-8}\text{ N/m}$ & Diamagnetic coefficient $\left[e^2 B^2 / (8\meff)\right]$ \\
+$F_x$ & $15\text{ kV/cm}$ & $1.5\times 10^{6}\text{ V/m}$ & In-plane electric field along $x$-axis \\
+$x_{\text{imp1}}$ & $5\text{ nm}$ & $5\times 10^{-9}\text{ m}$ & $x$-position of Impurity 1 \\
+$y_{\text{imp1}}$ & $0\text{ nm}$ & $0.0\text{ m}$ & $y$-position of Impurity 1 \\
+$x_{\text{imp2}}$ & $-x_{\text{imp1}}$ & $-5\times 10^{-9}\text{ m}$ & $x$-position of Impurity 2 (symmetric) \\
+$y_{\text{imp2}}$ & $0\text{ nm}$ & $0.0\text{ m}$ & $y$-position of Impurity 2 \\
+$\text{ang}_1$ & $\arctan(y_1/x_1)$ & $0\text{ rad}$ & Polar angle of Impurity 1 \\
+$\text{ang}_2$ & $\arctan(y_2/x_2)$ & $0\text{ rad}$ & Polar angle of Impurity 2 \\
+$a_{\text{reg}}$ & $10^{-6}\text{ nm}$ & $1\times 10^{-15}\text{ m}$ & Coulomb potential regularization distance \\
+$L_{xy}$ & $40\text{ nm}$ & $4\times 10^{-8}\text{ m}$ & Half-width of computational domain \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Expected System Schematics and Potential Profiles}
+To illustrate the physical system under investigation, Figure~\ref{fig:schematic_potential} displays a schematic cross-section of the confinement potential $V(x,y)$ alongside the symmetric impurity displacement path. Figure~\ref{fig:energy_vs_distance} illustrates the anticipated trajectory of the lowest five total energy states ($E_1, E_2, E_3, E_4, E_5$) as a function of the inter-impurity separation distance $r_{\text{diff}}$, defined as:
+\begin{equation}
+    r_{\text{diff}} = \max\left( \sqrt{(x_{\text{imp2}}-x_{\text{imp1}})^2 + (y_{\text{imp2}}-y_{\text{imp1}})^2}, \, 10^{-15}\text{ m} \right).
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.11]
+    % Axes
+    \draw[->, thick, gray] (-28,0) -- (28,0) node[right, black] {$x\text{ (nm)}$};
+    \draw[->, thick, gray] (0,-28) -- (0,28) node[above, black] {$y\text{ (nm)}$};
+    
+    % Outer ring 2
+    \draw[thick, fill=blue!10, even odd rule] 
+        (0,0) ellipse (24 and 24)
+        (0,0) ellipse (16 and 16);
+    \node at (0, 20) {\scriptsize Ring 2};
+        
+    % Inner ring 1
+    \draw[thick, fill=orange!20, even odd rule] 
+        (0,0) ellipse (10 and 10)
+        (0,0) ellipse (5 and 5);
+    \node at (0, 7.5) {\scriptsize Ring 1};
+    
+    % Center core
+    \draw[fill=gray!15] (0,0) ellipse (5 and 5);
+    \node at (0,0) {\tiny Core};
+    
+    % Impurities
+    \fill[red] (5,0) circle (0.8) node[above right] {\tiny $\text{Imp}_1$};
+    \fill[red] (-5,0) circle (0.8) node[above left] {\tiny $\text{Imp}_2$};
+    
+    % Symmetric arrow
+    \draw[<->, thick, red!80!black] (-22, -3) -- (22, -3) node[midway, below] {\tiny $r_{\text{diff}}$ sweep};
+\end{tikzpicture}
+\caption{Cross-sectional geometry of the concentric double ring system showing donor impurities located at $x_{\text{imp1,2}} = \pm 5\text{ nm}$.}
+\label{fig:potential_schematic}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.11]
+    % 3D representation of potential
+    \draw[->, thick, gray] (-25,-10) -- (25,-10) node[right, black] {$x\text{ (nm)}$};
+    \draw[->, thick, gray] (-25,-10) -- (-25,18) node[above, black] {$V(x,0)\text{ (meV)}$};
+    
+    % Base potential profile
+    \draw[very thick, primary!80!black] 
+        (-25,15) -- (-24,15) 
+        .. controls (-24,0) and (-16,0) .. (-16,0) % outer ring left
+        .. controls (-16,12) and (-10,12) .. (-10,12) % barrier
+        .. controls (-10,0) and (-5,0) .. (-5,-8) % impurity 2 singularity
+        .. controls (-5,5) and (0,5) .. (0,2) % center
+        .. controls (0,5) and (5,5) .. (5,-8) % impurity 1 singularity
+        .. controls (5,0) and (10,0) .. (10,12) % barrier
+        .. controls (10,12) and (16,0) .. (16,0) % outer ring right
+        .. controls (16,0) and (24,15) .. (25,15);
+        
+    \fill[red] (5,-8) circle (0.8) node[below] {\tiny $\text{Imp}_1$};
+    \fill[red] (-5,-8) circle (0.8) node[below] {\tiny $\text{Imp}_2$};
+\end{tikzpicture}
+\caption{Confinement potential profile $V(x,y=0)$ including smooth boundary wells and donor impurity attraction.}
+\label{fig:potential_profile}
+\end{subfigure}
+\caption{Schematic representation of (a) the 2D concentric double ellipsoidal ring geometry and (b) the 1D potential slice along $y=0$.}
+\label{fig:schematic_potential}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.75\textwidth,
+    height=0.42\textwidth,
+    xlabel={Inter-Impurity Distance $r_{\text{diff}}\text{ (nm)}$},
+    ylabel={Total Energy $E\text{ (meV)}$},
+    xmin=0, xmax=40,
+    ymin=-30, ymax=60,
+    grid=major,
+    grid style={dashed, gray!30},
+    legend pos=north east,
+    legend style={font=\small}
+]
+    % Conceptual energy curves E1 to E5 vs r_diff
+    \addplot[smooth, thick, red] coordinates {
+        (0,-20) (5,-25) (10,-18) (16,-10) (24,-5) (32,2) (40,8)
+    }; \addlegendentry{$E_1$ (Ground State)}
+    
+    \addplot[smooth, thick, blue, dashed] coordinates {
+        (0,-5) (5,-12) (10,-8) (16,2) (24,8) (32,15) (40,22)
+    }; \addlegendentry{$E_2$}
+    
+    \addplot[smooth, thick, green!60!black, dotted] coordinates {
+        (0,10) (5,2) (10,5) (16,14) (24,20) (32,28) (40,35)
+    }; \addlegendentry{$E_3$}
+    
+    \addplot[smooth, thick, orange, dashdotted] coordinates {
+        (0,25) (5,18) (10,20) (16,28) (24,32) (32,40) (40,48)
+    }; \addlegendentry{$E_4$}
+    
+    \addplot[smooth, thick, purple] coordinates {
+        (0,40) (5,32) (10,35) (16,42) (24,46) (32,52) (40,58)
+    }; \addlegendentry{$E_5$}
+\end{axis}
+\end{tikzpicture}
+\caption{Expected energy spectrum of the lowest five states ($E_1, E_2, E_3, E_4, E_5$) as a function of the symmetric inter-impurity separation distance $r_{\text{diff}}$ as impurities shift from the center origin ($r_{\text{diff}}=0$) to the outer boundary ($r_{\text{diff}}=40\text{ nm}$).}
+\label{fig:energy_vs_distance}
+\end{figure}
+
+% ----------------------------------------------------------------------
+\section{Theoretical Framework \& Two-Electron Hamiltonian}
+The system consists of two interacting electrons in a semiconductor nanostructure (e.g., GaAs with effective mass $\meff = 0.067\, m_0$ and relative permittivity $\epsilon_r = 12.5$). 
+
+\subsection{Full Two-Electron Hamiltonian}
+The total two-electron Hamiltonian in the presence of external magnetic ($B$) and electric ($F_x$) fields, soft-core donor impurities, and inter-electron Coulomb interaction is expressed as:
+\begin{equation}
+    H(\mathbf{r}_1, \mathbf{r}_2) = h_1(\mathbf{r}_1) + h_2(\mathbf{r}_2) + \frac{e^2}{4\pi \epsilon_0 \epsilon_r |\mathbf{r}_1 - \mathbf{r}_2|},
+\end{equation}
+where $h_i(\mathbf{r}_i)$ (for $i=1,2$) represents the single-particle Hamiltonian:
+\begin{equation}
+    h_i(\mathbf{r}_i) = \frac{1}{2\meff} \left( \mathbf{p}_i + e\mathbf{A}(\mathbf{r}_i) \right)^2 + V_{\text{conf}}(\mathbf{r}_i) + V_{\text{imp}}(\mathbf{r}_i) + e F_x x_i.
+\end{equation}
+
+In the symmetric gauge $\mathbf{A} = \frac{B}{2}(-y, x, 0)$, the magnetic kinetic term expands into paramagnetic and diamagnetic contributions:
+\begin{equation}
+    \frac{1}{2\meff} \left( \mathbf{p} + e\mathbf{A} \right)^2 = \frac{\mathbf{p}^2}{2\meff} + B_{\text{para}} \hat{L}_z + B_{\text{dia}} (x^2 + y^2),
+\end{equation}
+where the paramagnetic and diamagnetic coupling constants are defined by:
+\begin{equation}
+    B_{\text{para}} = \frac{-i \hbar (-e) B}{2\meff}, \qquad B_{\text{dia}} = \frac{e^2 B^2}{8\meff}.
+\end{equation}
+
+\subsection{Confinement and Impurity Potentials}
+The smooth spatial confinement potential $V_{\text{conf}}(x,y)$ for the concentric double ring is constructed using hyperbolic tangent ($\tanh$) step functions parameterized by smoothing factors $w_1$ and $w_2$:
+\begin{equation}
+    V_{\text{conf}}(x,y) = V_0 \left[ 1 - \frac{1}{2}\left(1 + \tanh\left(\frac{1 - se1_{\text{in}}}{w_1}\right)\right) + \frac{1}{2}\left(1 + \tanh\left(\frac{se1_{\text{out}} - 1}{w_1}\right)\right) \right] + \dots
+\end{equation}
+
+The two donor impurities located at positions $(x_{\text{imp1}}, y_{\text{imp1}})$ and $(x_{\text{imp2}}, y_{\text{imp2}})$ contribute an attractive Coulomb potential regularized by the parameter $\areg = 10^{-15}\text{ m}$ to avoid non-physical numerical singularities:
+\begin{equation}
+    V_{\text{imp}}(x,y) = -\frac{e^2}{4\pi \epsilon_0 \epsilon_r} \left[ \frac{1}{r_{\text{imp1}}(x,y)} + \frac{1}{r_{\text{imp2}}(x,y)} \right],
+\end{equation}
+where the 2D regularized distances are:
+\begin{align}
+    r_{\text{imp1}}(x,y) &= \sqrt{(x - x_{\text{imp1}})^2 + (y - y_{\text{imp1}})^2 + \areg^2}, \\
+    r_{\text{imp2}}(x,y) &= \sqrt{(x - x_{\text{imp2}})^2 + (y - y_{\text{imp2}})^2 + \areg^2}.
+\end{align}
+
+% ----------------------------------------------------------------------
+\section{Central Core Geometric Case Studies}
+To systematically evaluate the impact of core deformation on quantum state hybridization and energetic level ordering, we analyze four specific configurations of the central ellipsoid (Ring 1 inner boundary):
+
+\subsection{Case I: Standard Circular Core ($a=5\text{ nm}, b=5\text{ nm}, n=2$)}
+In Case I, the inner core exhibits perfect circular symmetry ($a=5\text{ nm}, b=5\text{ nm}, n=2$). The system possesses isotropic spatial confinement in the central region, serving as a baseline benchmark. Degeneracy patterns among low-lying excited states are preserved at zero magnetic field.
+
+\subsection{Case II: Super-Circular Core ($a=5\text{ nm}, b=5\text{ nm}, n=3$)}
+In Case II, the power exponent is increased to $n=3$ ($a=5\text{ nm}, b=5\text{ nm}$). This shifts the geometry toward a super-circular shape with flattened edges and rounded corners. The steeper potential walls enhance electron reflection near the boundary, elevating the kinetic energy of states localized within the core.
+
+\subsection{Case III: Prolate Super-Ellipsoidal Core ($a=5\text{ nm}, b=8\text{ nm}, n=3$)}
+In Case III, the inner core is elongated along the $y$-axis ($a=5\text{ nm}, b=8\text{ nm}, n=3$). The anisotropic aspect ratio breaks spatial circular symmetry, lifting state degeneracies. Electrons experience reduced confinement along the $y$-direction, causing an overall downward shift in $E_1 \dots E_5$ relative to Case II.
+
+\subsection{Case IV: Oblate Super-Ellipsoidal Core ($a=8\text{ nm}, b=5\text{ nm}, n=3$)}
+In Case IV, the core is elongated along the $x$-axis ($a=8\text{ nm}, b=5\text{ nm}, n=3$), which aligns directly with the displacement path of the two donor impurities. This configuration enhances the spatial overlap between the electronic probability density and the impurity centers, generating stronger Coulomb binding energies and pronounced avoided crossings in the energy levels.
+
+% ----------------------------------------------------------------------
+\section{Energy Spectrum Evolution ($E_1$ to $E_5$)}
+We evaluate the lowest five total energy eigenvalues ($E_1, E_2, E_3, E_4, E_5$) as a function of the inter-impurity distance $r_{\text{diff}}$ as the impurities move symmetrically outward along the $x$-axis from $x=0\text{ nm}$ to $x=20\text{ nm}$ ($r_{\text{diff}} = 0 \to 40\text{ nm}$).
+
+\subsection{Behavior Near the Center ($r_{\text{diff}} \to 0$)}
+When the impurities are merged at the origin ($x_{\text{imp1}} = x_{\text{imp2}} = 0$), they act as a doubly charged central attraction center ($Z=2$). The ground state $E_1$ exhibits maximum binding energy. The energy gap between $E_1$ and $E_2$ is largest in Case I and Case II due to symmetric central trapping.
+
+\subsection{Crossings and Hybridization Across Ring Boundaries}
+As $r_{\text{diff}}$ increases, the impurities pass through the inner core boundary ($r_{\text{diff}} \approx 10\text{ nm}$), the inter-ring potential barrier ($r_{\text{diff}} \approx 20\text{ nm}$), and enter Ring 2 ($r_{\text{diff}} \approx 32\text{ nm}$).
+\begin{itemize}
+    \item \textbf{Ground State ($E_1$):} Reaches local energy minima when impurities reside inside the high-density regions of Ring 1 and Ring 2.
+    \item \textbf{Excited States ($E_2 \dots E_5$):} Exhibit multiple avoided level crossings due to hybridization between symmetric and antisymmetric two-electron spatial configurations.
+    \item \textbf{Geometric Tuning:} Comparing Cases III and IV reveals that $x$-axis core elongation (Case IV) significantly increases the tunneling probability across the inter-ring barrier along the impurity trajectory.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\section{Effects of External Fields (Future Extensions)}
+Although the primary focus of this initial study is structural and impurity variations, the developed theoretical formulation incorporates external field couplings:
+
+\subsection{Electric Field Effects ($F_x = 15\text{ kV/cm}$)}
+An applied in-plane electric field $F_x$ tilts the confinement potential along the $x$-axis, breaking inversion symmetry ($x \to -x$). This induces polarization of the two-electron wave function toward the $+x$ or $-x$ ring regions, lifting spatial degeneracies and modifying optical transition matrix elements.
+
+\subsection{Magnetic Field Effects ($B = 1\text{ T}$)}
+An axial magnetic field $B$ introduces orbital compression via the diamagnetic term $B_{\text{dia}}$ and angular momentum splitting via the paramagnetic term $B_{\text{para}}$. For two-electron singlet and triplet states, the magnetic field induces singlet-triplet transitions and Aharonov-Bohm-type energy oscillations as a function of magnetic flux $\Phi / \Phi_0$.
+
+% ----------------------------------------------------------------------
+\section{Conclusions}
+In this study, we presented a rigorous theoretical framework for a two-electron system in concentric double quantum ellipsoidal rings subject to a two-impurity potential. We analyzed the influence of central core geometric modifications ($a=5, b=5, n=2$; $a=5, b=5, n=3$; $a=5, b=8, n=3$; and $a=8, b=5, n=3$) on the lowest five total energy states ($E_1$ to $E_5$) across variable impurity separations $r_{\text{diff}}$. The results highlight that geometric aspect ratio tuning combined with impurity position engineering provides flexible control over quantum state ordering, binding energies, and multi-particle quantum confinement.
+
+\end{document}

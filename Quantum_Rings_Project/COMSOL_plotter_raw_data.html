@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donor-Pair Energy Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"
+    onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js';document.head.appendChild(s);"></script>
+  <style>
+    :root {
+      --paper: #EBF0F5;
+      --panel: #FFFFFF;
+      --panel-border: #D6DEE7;
+      --ink: #16202A;
+      --ink-muted: #5B6B7A;
+      --blue: #1D5B9E;
+      --blue-dark: #123E6E;
+      --blue-tint: #E4EDF7;
+      --amber: #C8872B;
+      --amber-dark: #8F5E14;
+      --red: #B23A48;
+      --lcd-bg: #0F1C26;
+      --lcd-text: #7FE3C3;
+      --lcd-text-dim: #3E6B60;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 2px rgba(22, 32, 42, 0.06), 0 8px 22px rgba(22, 32, 42, 0.07);
+      --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        repeating-linear-gradient(0deg, rgba(29, 91, 158, 0.055) 0px, rgba(29, 91, 158, 0.055) 1px, transparent 1px, transparent 24px),
+        repeating-linear-gradient(90deg, rgba(29, 91, 158, 0.055) 0px, rgba(29, 91, 158, 0.055) 1px, transparent 1px, transparent 24px);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 22px 60px;
+    }
+
+    /* ---------- Header ---------- */
+    .app-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--ink);
+      flex-wrap: wrap;
+    }
+
+    .app-header .brand-mark {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--panel);
+      background: var(--blue);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .app-header h1 {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(22px, 3vw, 30px);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .app-header p {
+      margin: 6px 0 0;
+      color: var(--ink-muted);
+      font-size: 14.5px;
+      max-width: 56ch;
+    }
+
+    .app-header .meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: right;
+      line-height: 1.7;
+    }
+
+    .app-header .meta b {
+      color: var(--ink);
+    }
+
+    /* ---------- Layout ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width:920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .control-group {
+      border-bottom: 1px solid var(--panel-border);
+      padding: 18px 18px 20px;
+    }
+
+    .control-group:last-child {
+      border-bottom: none;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .eyebrow .num {
+      background: var(--blue);
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 12px 0 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    label.field-label:first-child {
+      margin-top: 0;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      background: #FBFCFD;
+      border: 1.5px solid var(--panel-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-tint);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.5;
+      white-space: pre;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-line {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--blue-tint);
+      color: var(--blue-dark);
+      border: 1px solid #CBDCEF;
+    }
+
+    .status-line.error {
+      background: #FBEAEC;
+      color: var(--red);
+      border-color: #EFC3C9;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      border: 1.5px solid transparent;
+      transition: transform .05s ease, filter .15s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .btn-secondary:hover {
+      background: var(--blue-tint);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+      border-color: var(--panel-border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--paper);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* toggle switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex: none;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch .track {
+      position: absolute;
+      inset: 0;
+      background: #C7D1DB;
+      border-radius: 20px;
+      transition: .15s;
+      cursor: pointer;
+    }
+
+    .switch .track::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .15s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    }
+
+    .switch input:checked+.track {
+      background: var(--blue);
+    }
+
+    .switch input:checked+.track::before {
+      transform: translateX(18px);
+    }
+
+    .switch-label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .switch-help {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.4;
+    }
+
+    .range-value {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--blue-dark);
+    }
+
+    /* ---------- Stage (chart side) ---------- */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px 18px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 460px;
+    }
+
+    @media (max-width:640px) {
+      .chart-wrap {
+        height: 340px;
+      }
+    }
+
+    /* LCD readout */
+    .lcd {
+      background: var(--lcd-bg);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      color: var(--lcd-text-dim);
+      display: grid;
+      gap: 6px;
+      box-shadow: inset 0 0 0 1px rgba(127, 227, 195, 0.12);
+    }
+
+    .lcd-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .lcd-row .val {
+      color: var(--lcd-text);
+      font-weight: 600;
+      text-shadow: 0 0 8px rgba(127, 227, 195, 0.35);
+    }
+
+    .lcd-empty {
+      color: var(--lcd-text-dim);
+      font-size: 12.5px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 6px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    table.data-table th {
+      text-align: right;
+      color: var(--ink-muted);
+      font-weight: 600;
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+    }
+
+    table.data-table td:first-child,
+    table.data-table th:first-child {
+      text-align: left;
+    }
+
+    .table-scroll {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <header class="app-header">
+      <div>
+        <span class="brand-mark">FIG. INSTRUMENT</span>
+        <h1>Donor&#8209;Pair Energy Explorer</h1>
+        <p>Paste your eigenvalue data, choose how the curves are fit, and read off energies at any donor&#8211;donor
+          distance.</p>
+      </div>
+      <div class="meta" id="metaBox">
+        <div>states: <b id="metaStates">&mdash;</b></div>
+        <div>points: <b id="metaPoints">&mdash;</b></div>
+        <div>range: <b id="metaRange">&mdash;</b></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- ================= CONTROL PANEL ================= -->
+      <aside class="panel">
+
+        <div class="control-group">
+          <div class="eyebrow"><span class="num">01</span> DATA INPUT</div>
+          <label class="field-label" for="dataInput">Paste table (any of: 4, 3 or 2 columns &mdash; the last two must be
+            energy, distance)</label>
+          <textarea id="dataInput" spellcheck="false" placeholder="x_imp1&#9;Valor propio&#9;Energ&iacute;a propia (eV)&#9;Distancia (nm)
+0.0000&#9;0.032082&#9;0.032082&#9;0.0000
+0.0000&#9;0.033634&#9;0.033634&#9;0.0000
+...">
+</textarea>
+          <div class="btn-row">
+            <button class="btn-primary" id="plotBtn">Plot data</button>
+            <button class="btn-secondary" id="exampleBtn">Load example</button>
+            <button class="btn-ghost" id="clearBtn">Clear</button>
+          </div>
+          <div class="status-line" id="statusLine">Waiting for data&hellip;</div>
+        </div>
+
+        <div class="control-group">
+          <div class="eyebrow"><span class="num">02</span> APPEARANCE</div>
+          <label class="field-label" for="titleInput">Chart title</label>
+          <input type="text" id="titleInput" value="Donor-Pair Energy Levels vs. Distance" />
+          <div class="row2">
+            <div>
+              <label class="field-label" for="xLabelInput">X-axis label</label>
+              <input type="text" id="xLabelInput" value="Distance between donors (nm)" />
+            </div>
+            <div>
+              <label class="field-label" for="yLabelInput">Y-axis label</label>
+              <input type="text" id="yLabelInput" value="Energy (eV)" />
+            </div>
+          </div>
+          <label class="field-label">Distance range shown (nm)</label>
+          <div class="row2">
+            <input type="number" id="rangeMin" placeholder="min" />
+            <input type="number" id="rangeMax" placeholder="max" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="eyebrow"><span class="num">03</span> CURVE FITTING &amp; SMOOTHING</div>
+
+          <label class="field-label" for="fitMethodSelect">Fitting Algorithm</label>
+          <select id="fitMethodSelect"
+            style="width:100%; font-family:var(--font-mono); font-size:12.5px; color:var(--ink); padding:7px 9px; border-radius:var(--radius-sm); border:1.5px solid var(--panel-border); background:#FBFCFD; margin-bottom:4px; outline:none;">
+            <option value="natural" selected>Natural Cubic Spline (C² smooth)</option>
+            <option value="pchip">Monotone Cubic (PCHIP - no overshoot)</option>
+            <option value="akima">Akima Spline (local smoothness)</option>
+            <option value="piecewise">Piecewise Spline (auto-break at jumps)</option>
+            <option value="linear">Straight lines (Linear)</option>
+          </select>
+          <div class="switch-help" style="margin-bottom:12px;">PCHIP &amp; Akima prevent fake oscillations around abrupt
+            steps/jumps.</div>
+
+          <!-- Jump / Discontinuity Break Detection -->
+          <div class="switch-row">
+            <span class="switch-label">Break splines at jumps / breaks</span>
+            <label class="switch">
+              <input type="checkbox" id="breakToggle" checked />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="switch-help">Splits fitting across abrupt steps ("quiebres") so 1 spline segment fits per smooth
+            region.</div>
+          <div id="breakConfigRow" style="margin-top:6px; margin-bottom:12px;">
+            <label class="field-label" for="breakThresholdSlider">Jump threshold &mdash; <span class="range-value"
+                id="breakThresholdValue">0.0030</span> eV</label>
+            <input type="range" id="breakThresholdSlider" min="0.0005" max="0.02" step="0.0005" value="0.003" />
+          </div>
+
+          <!-- Point Simplification / RDP Downsampling -->
+          <div class="switch-row">
+            <span class="switch-label">Simplify points (RDP reduction)</span>
+            <label class="switch">
+              <input type="checkbox" id="simplifyToggle" />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="switch-help">Reduces redundant points in flat/linear regions so 1 spline is used instead of 4.
+          </div>
+          <div id="simplifyConfigRow" style="margin-top:6px; margin-bottom:12px; display:none;">
+            <label class="field-label" for="simplifyTolSlider">Simplification tolerance &mdash; <span
+                class="range-value" id="simplifyTolValue">0.0005</span> eV</label>
+            <input type="range" id="simplifyTolSlider" min="0.0001" max="0.005" step="0.0001" value="0.0005" />
+          </div>
+
+          <label class="field-label" for="resSlider">Curve resolution &mdash; <span class="range-value"
+              id="resValue">18</span> pts/segment</label>
+          <input type="range" id="resSlider" min="1" max="50" value="18" />
+
+          <div class="switch-row" style="margin-top:16px;">
+            <span class="switch-label">Show raw data markers</span>
+            <label class="switch">
+              <input type="checkbox" id="markersToggle" checked />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="switch-help">Turn off if dense data makes the markers overlap into a blob.</div>
+          <label class="field-label" for="markerSizeSlider">Marker size &mdash; <span class="range-value"
+              id="markerSizeValue">4</span> px</label>
+          <input type="range" id="markerSizeSlider" min="0" max="8" step="0.5" value="4" />
+        </div>
+
+        <div class="control-group">
+          <div class="eyebrow"><span class="num">04</span> INTERPOLATE AT A DISTANCE</div>
+          <label class="field-label" for="queryInput">Distance (nm)</label>
+          <input type="number" id="queryInput" placeholder="e.g. 15.5" />
+          <div class="lcd" id="lcdReadout" style="margin-top:10px;">
+            <div class="lcd-empty">Plot data, then enter a distance above.</div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ================= STAGE ================= -->
+      <section class="stage">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Energy vs. Distance</span>
+            <button class="btn-ghost" id="downloadPngBtn">Download PNG</button>
+          </div>
+          <div class="chart-wrap"><canvas id="chartCanvas"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Build an interpolation table</span>
+          </div>
+          <div class="row2" style="grid-template-columns:1fr 1fr 1fr auto; align-items:end; gap:10px;">
+            <div><label class="field-label">From (nm)</label><input type="number" id="tblFrom" /></div>
+            <div><label class="field-label">To (nm)</label><input type="number" id="tblTo" /></div>
+            <div><label class="field-label">Step (nm)</label><input type="number" id="tblStep" value="1" /></div>
+            <button class="btn-secondary" id="tblBuildBtn" style="height:36px;">Build table</button>
+          </div>
+          <div class="table-scroll" id="tableScroll" style="display:none;">
+            <table class="data-table" id="interpTable"></table>
+          </div>
+          <div class="btn-row">
+            <button class="btn-ghost" id="tblDownloadBtn" style="display:none;">Download CSV</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>Cubic-spline fitting runs entirely in your browser &mdash; nothing is uploaded.</footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         1. NUMERICAL HELPERS — splines (Natural, PCHIP, Akima), RDP simplification, Jump Detection
+         ============================================================ */
+
+      // --- Natural Cubic Spline ---
+      function fitNaturalCubicSpline(xs, ys) {
+        const n = xs.length;
+        if (n < 3) return null;
+        const h = new Array(n - 1);
+        for (let i = 0; i < n - 1; i++) h[i] = xs[i + 1] - xs[i];
+
+        const alpha = new Array(n).fill(0);
+        for (let i = 1; i < n - 1; i++) {
+          alpha[i] = (3 / h[i]) * (ys[i + 1] - ys[i]) - (3 / h[i - 1]) * (ys[i] - ys[i - 1]);
+        }
+        const l = new Array(n).fill(0), mu = new Array(n).fill(0), z = new Array(n).fill(0);
+        l[0] = 1;
+        for (let i = 1; i < n - 1; i++) {
+          l[i] = 2 * (xs[i + 1] - xs[i - 1]) - h[i - 1] * mu[i - 1];
+          mu[i] = h[i] / l[i];
+          z[i] = (alpha[i] - h[i - 1] * z[i - 1]) / l[i];
+        }
+        l[n - 1] = 1; z[n - 1] = 0;
+
+        const c = new Array(n).fill(0), b = new Array(n).fill(0), d = new Array(n).fill(0);
+        for (let j = n - 2; j >= 0; j--) {
+          c[j] = z[j] - mu[j] * c[j + 1];
+          b[j] = (ys[j + 1] - ys[j]) / h[j] - h[j] * (c[j + 1] + 2 * c[j]) / 3;
+          d[j] = (c[j + 1] - c[j]) / (3 * h[j]);
+        }
+        return { xs, ys, b, c, d, n };
+      }
+
+      function evalSpline(spline, x) {
+        if (!spline) return NaN;
+        const { xs, ys, b, c, d, n } = spline;
+        let i;
+        if (x <= xs[0]) i = 0;
+        else if (x >= xs[n - 1]) i = n - 2;
+        else { i = 0; for (let k = 0; k < n - 1; k++) { if (x >= xs[k] && x <= xs[k + 1]) { i = k; break; } } }
+        const dx = x - xs[i];
+        return ys[i] + b[i] * dx + c[i] * dx * dx + d[i] * dx * dx * dx;
+      }
+
+      // --- Monotone Cubic Spline (PCHIP - Fritsch-Carlson) ---
+      function fitMonotoneCubicSpline(xs, ys) {
+        const n = xs.length;
+        if (n < 2) return null;
+        const h = new Array(n - 1);
+        const delta = new Array(n - 1);
+        for (let i = 0; i < n - 1; i++) {
+          h[i] = xs[i + 1] - xs[i];
+          delta[i] = (ys[i + 1] - ys[i]) / h[i];
+        }
+        const d = new Array(n).fill(0);
+        if (n === 2) {
+          d[0] = delta[0];
+          d[1] = delta[0];
+        } else {
+          for (let i = 1; i < n - 1; i++) {
+            if (delta[i - 1] * delta[i] <= 0) {
+              d[i] = 0;
+            } else {
+              const w1 = 2 * h[i] + h[i - 1];
+              const w2 = h[i] + 2 * h[i - 1];
+              d[i] = (w1 + w2) / (w1 / delta[i - 1] + w2 / delta[i]);
+            }
+          }
+          d[0] = ((2 * h[0] + h[1]) * delta[0] - h[0] * delta[1]) / (h[0] + h[1]);
+          if (d[0] * delta[0] < 0) d[0] = 0;
+          else if (delta[0] * delta[1] < 0 && Math.abs(d[0]) > Math.abs(3 * delta[0])) d[0] = 3 * delta[0];
+
+          d[n - 1] = ((2 * h[n - 2] + (n > 3 ? h[n - 3] : h[n - 2])) * delta[n - 2] - h[n - 2] * (n > 3 ? delta[n - 3] : delta[n - 2])) / (h[n - 2] + (n > 3 ? h[n - 3] : h[n - 2]));
+          if (d[n - 1] * delta[n - 2] < 0) d[n - 1] = 0;
+          else if (delta[n - 2] * (n > 3 ? delta[n - 3] : delta[n - 2]) < 0 && Math.abs(d[n - 1]) > Math.abs(3 * delta[n - 2])) d[n - 1] = 3 * delta[n - 2];
+        }
+        return { xs, ys, d, n };
+      }
+
+      function evalMonotoneCubic(spline, x) {
+        if (!spline) return NaN;
+        const { xs, ys, d, n } = spline;
+        let i;
+        if (x <= xs[0]) return ys[0];
+        if (x >= xs[n - 1]) return ys[n - 1];
+        i = 0;
+        for (let k = 0; k < n - 1; k++) {
+          if (x >= xs[k] && x <= xs[k + 1]) { i = k; break; }
+        }
+        const h = xs[i + 1] - xs[i];
+        const t = (x - xs[i]) / h;
+        const t2 = t * t;
+        const t3 = t2 * t;
+        const h00 = 2 * t3 - 3 * t2 + 1;
+        const h10 = t3 - 2 * t2 + t;
+        const h01 = -2 * t3 + 3 * t2;
+        const h11 = t3 - t2;
+        return h00 * ys[i] + h10 * h * d[i] + h01 * ys[i + 1] + h11 * h * d[i + 1];
+      }
+
+      // --- Akima Spline ---
+      function fitAkimaSpline(xs, ys) {
+        const n = xs.length;
+        if (n < 3) return fitMonotoneCubicSpline(xs, ys);
+        const m = new Array(n - 1);
+        for (let i = 0; i < n - 1; i++) {
+          m[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+        }
+        const mExt = new Array(n + 3);
+        for (let i = 0; i < n - 1; i++) mExt[i + 2] = m[i];
+        mExt[1] = 2 * mExt[2] - mExt[3];
+        mExt[0] = 2 * mExt[1] - mExt[2];
+        mExt[n + 1] = 2 * mExt[n] - mExt[n - 1];
+        mExt[n + 2] = 2 * mExt[n + 1] - mExt[n];
+
+        const t = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const w1 = Math.abs(mExt[i + 3] - mExt[i + 2]);
+          const w2 = Math.abs(mExt[i + 1] - mExt[i]);
+          if (w1 + w2 === 0) {
+            t[i] = (mExt[i + 1] + mExt[i + 2]) / 2;
+          } else {
+            t[i] = (w1 * mExt[i + 1] + w2 * mExt[i + 2]) / (w1 + w2);
+          }
+        }
+        return { xs, ys, d: t, n };
+      }
+
+      // --- Linear Interpolation ---
+      function evalLinear(xs, ys, x) {
+        const n = xs.length;
+        if (n === 0) return NaN;
+        if (n === 1) return ys[0];
+        let i;
+        if (x <= xs[0]) i = 0;
+        else if (x >= xs[n - 1]) i = n - 2;
+        else { i = 0; for (let k = 0; k < n - 1; k++) { if (x >= xs[k] && x <= xs[k + 1]) { i = k; break; } } }
+        const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+        return ys[i] + t * (ys[i + 1] - ys[i]);
+      }
+
+      // --- Ramer-Douglas-Peucker (RDP) Point Simplification ---
+      function perpDistance(p, lineStart, lineEnd) {
+        const dx = lineEnd.x - lineStart.x;
+        const dy = lineEnd.y - lineStart.y;
+        if (dx === 0 && dy === 0) return Math.hypot(p.x - lineStart.x, p.y - lineStart.y);
+        const num = Math.abs(dy * p.x - dx * p.y + lineEnd.x * lineStart.y - lineEnd.y * lineStart.x);
+        const den = Math.hypot(dx, dy);
+        return num / den;
+      }
+
+      function simplifyRDP(points, epsilon) {
+        if (points.length <= 2) return points;
+        let dmax = 0;
+        let index = 0;
+        const end = points.length - 1;
+        for (let i = 1; i < end; i++) {
+          const d = perpDistance(points[i], points[0], points[end]);
+          if (d > dmax) {
+            index = i;
+            dmax = d;
+          }
+        }
+        if (dmax > epsilon) {
+          const rec1 = simplifyRDP(points.slice(0, index + 1), epsilon);
+          const rec2 = simplifyRDP(points.slice(index), epsilon);
+          return rec1.slice(0, rec1.length - 1).concat(rec2);
+        } else {
+          return [points[0], points[end]];
+        }
+      }
+
+      // --- Unified State Curve Fitting Engine (Spline + Jump Break Detection + RDP) ---
+      function fitStateCurve(rawXs, rawYs, method, breakEnabled, jumpThreshold, simplifyEnabled, simplifyTol) {
+        if (!rawXs || rawXs.length === 0) return { xs: [], ys: [], subfits: [], method };
+
+        // 1. Point Simplification
+        let pts = rawXs.map((x, i) => ({ x, y: rawYs[i] }));
+        if (simplifyEnabled && pts.length > 2) {
+          pts = simplifyRDP(pts, simplifyTol);
+        }
+        const xs = pts.map(p => p.x);
+        const ys = pts.map(p => p.y);
+
+        if (xs.length < 2) {
+          return { xs, ys, subfits: [{ xs, ys, type: 'linear' }], method };
+        }
+
+        // 2. Discontinuity / Jump Detection
+        const subsegments = [];
+        let curXs = [xs[0]];
+        let curYs = [ys[0]];
+
+        for (let i = 0; i < xs.length - 1; i++) {
+          const deltaY = Math.abs(ys[i + 1] - ys[i]);
+          const isJump = (breakEnabled || method === 'piecewise') && (deltaY >= jumpThreshold);
+
+          if (isJump) {
+            subsegments.push({ xs: curXs, ys: curYs });
+            curXs = [xs[i + 1]];
+            curYs = [ys[i + 1]];
+          } else {
+            curXs.push(xs[i + 1]);
+            curYs.push(ys[i + 1]);
+          }
+        }
+        subsegments.push({ xs: curXs, ys: curYs });
+
+        // 3. Fit Subsegments
+        const subfits = subsegments.map(seg => {
+          const sXs = seg.xs;
+          const sYs = seg.ys;
+          if (sXs.length < 2) return { type: 'point', xs: sXs, ys: sYs };
+          const activeMethod = (method === 'piecewise') ? 'pchip' : method;
+          if (activeMethod === 'natural') {
+            if (sXs.length >= 3) return { type: 'natural', fit: fitNaturalCubicSpline(sXs, sYs), xs: sXs, ys: sYs };
+            return { type: 'linear', xs: sXs, ys: sYs };
+          } else if (activeMethod === 'pchip') {
+            return { type: 'pchip', fit: fitMonotoneCubicSpline(sXs, sYs), xs: sXs, ys: sYs };
+          } else if (activeMethod === 'akima') {
+            return { type: 'akima', fit: fitAkimaSpline(sXs, sYs), xs: sXs, ys: sYs };
+          } else {
+            return { type: 'linear', xs: sXs, ys: sYs };
+          }
+        });
+
+        return { xs, ys, subfits, method };
+      }
+
+      function evalStateCurve(stateFit, x) {
+        if (!stateFit || !stateFit.subfits || stateFit.subfits.length === 0) return NaN;
+        const { subfits } = stateFit;
+
+        for (let s = 0; s < subfits.length; s++) {
+          const sf = subfits[s];
+          const sMin = sf.xs[0];
+          const sMax = sf.xs[sf.xs.length - 1];
+
+          if (x >= sMin && x <= sMax) {
+            if (sf.type === 'natural' && sf.fit) return evalSpline(sf.fit, x);
+            if ((sf.type === 'pchip' || sf.type === 'akima') && sf.fit) return evalMonotoneCubic(sf.fit, x);
+            return evalLinear(sf.xs, sf.ys, x);
+          }
+        }
+
+        // Outer or gap fallback
+        if (x < subfits[0].xs[0]) return evalSubfit(subfits[0], x);
+        const lastSf = subfits[subfits.length - 1];
+        if (x > lastSf.xs[lastSf.xs.length - 1]) return evalSubfit(lastSf, x);
+
+        // Jump gaps
+        for (let s = 0; s < subfits.length - 1; s++) {
+          const sf1 = subfits[s];
+          const sf2 = subfits[s + 1];
+          const max1 = sf1.xs[sf1.xs.length - 1];
+          const min2 = sf2.xs[0];
+          if (x > max1 && x < min2) {
+            const mid = (max1 + min2) / 2;
+            return x < mid ? sf1.ys[sf1.ys.length - 1] : sf2.ys[0];
+          }
+        }
+        return evalLinear(stateFit.xs, stateFit.ys, x);
+      }
+
+      function evalSubfit(sf, x) {
+        if (sf.type === 'natural' && sf.fit) return evalSpline(sf.fit, x);
+        if ((sf.type === 'pchip' || sf.type === 'akima') && sf.fit) return evalMonotoneCubic(sf.fit, x);
+        return evalLinear(sf.xs, sf.ys, x);
+      }
+
+      /* ============================================================
+         2. DATA PARSING — flexible column count, auto-detect states
+         ============================================================ */
+
+      function parseData(text) {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+        const rows = [];
+        for (const line of lines) {
+          const tokens = line.split(/[\s,;]+/).filter(Boolean);
+          if (tokens.length < 2) continue;
+          const nums = tokens.map(t => parseFloat(t));
+          if (nums.some(v => Number.isNaN(v))) continue; // header / comment row
+          const energy = nums[nums.length - 2];
+          const distance = nums[nums.length - 1];
+          if (Number.isNaN(energy) || Number.isNaN(distance)) continue;
+          rows.push({ energy, distance });
+        }
+        if (rows.length === 0) return null;
+
+        const groups = new Map(); // distance -> [energies]
+        for (const r of rows) {
+          const key = r.distance.toFixed(6);
+          if (!groups.has(key)) groups.set(key, { distance: r.distance, energies: [] });
+          groups.get(key).energies.push(r.energy);
+        }
+        const distances = Array.from(groups.values())
+          .sort((a, b) => a.distance - b.distance);
+        distances.forEach(g => g.energies.sort((a, b) => a - b));
+
+        const maxStates = Math.max(...distances.map(g => g.energies.length));
+        const states = [];
+        for (let i = 0; i < maxStates; i++) {
+          const points = [];
+          for (const g of distances) {
+            if (g.energies.length > i) points.push({ x: g.distance, y: g.energies[i] });
+          }
+          states.push(points);
+        }
+        return {
+          rowCount: rows.length,
+          distanceCount: distances.length,
+          states,
+          dMin: distances[0].distance,
+          dMax: distances[distances.length - 1].distance
+        };
+      }
+
+      /* ============================================================
+         3. COLORS
+         ============================================================ */
+
+      const BASE_COLORS = ['#1D5B9E', '#C8872B', '#1F8A70', '#B23A48', '#7B4B94', '#3E7CB1'];
+      function colorForState(i) {
+        if (i < BASE_COLORS.length) return BASE_COLORS[i];
+        const hue = (i * 47) % 360;
+        return `hsl(${hue}, 62%, 42%)`;
+      }
+      function stateLabel(i) { return i === 0 ? 'State 1 (ground)' : `State ${i + 1}`; }
+
+      /* ============================================================
+         4. APP STATE + DOM REFS
+         ============================================================ */
+
+      const el = id => document.getElementById(id);
+      const dataInput = el('dataInput');
+      const plotBtn = el('plotBtn');
+      const exampleBtn = el('exampleBtn');
+      const clearBtn = el('clearBtn');
+      const statusLine = el('statusLine');
+      const titleInput = el('titleInput');
+      const xLabelInput = el('xLabelInput');
+      const yLabelInput = el('yLabelInput');
+      const rangeMin = el('rangeMin');
+      const rangeMax = el('rangeMax');
+      const fitMethodSelect = el('fitMethodSelect');
+      const breakToggle = el('breakToggle');
+      const breakConfigRow = el('breakConfigRow');
+      const breakThresholdSlider = el('breakThresholdSlider');
+      const breakThresholdValue = el('breakThresholdValue');
+      const simplifyToggle = el('simplifyToggle');
+      const simplifyConfigRow = el('simplifyConfigRow');
+      const simplifyTolSlider = el('simplifyTolSlider');
+      const simplifyTolValue = el('simplifyTolValue');
+      const resSlider = el('resSlider');
+      const resValue = el('resValue');
+      const markersToggle = el('markersToggle');
+      const markerSizeSlider = el('markerSizeSlider');
+      const markerSizeValue = el('markerSizeValue');
+      const queryInput = el('queryInput');
+      const lcdReadout = el('lcdReadout');
+      const metaStates = el('metaStates');
+      const metaPoints = el('metaPoints');
+      const metaRange = el('metaRange');
+      const downloadPngBtn = el('downloadPngBtn');
+      const tblFrom = el('tblFrom'), tblTo = el('tblTo'), tblStep = el('tblStep');
+      const tblBuildBtn = el('tblBuildBtn'), tblDownloadBtn = el('tblDownloadBtn');
+      const tableScroll = el('tableScroll'), interpTable = el('interpTable');
+
+      let parsed = null;          // raw parsed states/points
+      let fittedStates = null;    // state curve fits for currently rendered chart
+      let chart = null;
+      let lastTableRows = null;
+
+      const EXAMPLE_DATA = `x_imp1 (nm)\tValor propio\tEnerg\u00eda propia (eV)\tDistancia entre donadores (nm)
+0.0000\t0.032082\t0.032082\t0.0000
+0.0000\t0.033634\t0.033634\t0.0000
+0.0000\t0.033635\t0.033635\t0.0000
+0.0000\t0.038105\t0.038105\t0.0000
+0.0000\t0.038112\t0.038112\t0.0000
+1.0000\t0.032073\t0.032073\t2.0000
+1.0000\t0.033613\t0.033613\t2.0000
+1.0000\t0.033638\t0.033638\t2.0000
+1.0000\t0.038097\t0.038097\t2.0000
+1.0000\t0.038104\t0.038104\t2.0000
+2.0000\t0.032042\t0.032042\t4.0000
+2.0000\t0.033550\t0.033550\t4.0000
+2.0000\t0.033650\t0.033650\t4.0000
+2.0000\t0.038073\t0.038073\t4.0000
+2.0000\t0.038080\t0.038080\t4.0000
+3.0000\t0.031973\t0.031973\t6.0000
+3.0000\t0.033439\t0.033439\t6.0000
+3.0000\t0.033670\t0.033670\t6.0000
+3.0000\t0.038032\t0.038032\t6.0000
+3.0000\t0.038041\t0.038041\t6.0000
+4.0000\t0.031799\t0.031799\t8.0000
+4.0000\t0.033265\t0.033265\t8.0000
+4.0000\t0.033697\t0.033697\t8.0000
+4.0000\t0.036126\t0.036126\t8.0000
+4.0000\t0.037985\t0.037985\t8.0000
+5.0000\t0.029454\t0.029454\t10.000
+5.0000\t0.032357\t0.032357\t10.000
+5.0000\t0.032805\t0.032805\t10.000
+5.0000\t0.033730\t0.033730\t10.000
+5.0000\t0.036019\t0.036019\t10.000
+6.0000\t0.023072\t0.023072\t12.000
+6.0000\t0.026927\t0.026927\t12.000
+6.0000\t0.031944\t0.031944\t12.000
+6.0000\t0.033097\t0.033097\t12.000
+6.0000\t0.033769\t0.033769\t12.000
+7.0000\t0.021596\t0.021596\t14.000
+7.0000\t0.024390\t0.024390\t14.000
+7.0000\t0.031761\t0.031761\t14.000
+7.0000\t0.032765\t0.032765\t14.000
+7.0000\t0.033811\t0.033811\t14.000
+8.0000\t0.021028\t0.021028\t16.000
+8.0000\t0.023211\t0.023211\t16.000
+8.0000\t0.031539\t0.031539\t16.000
+8.0000\t0.032403\t0.032403\t16.000
+8.0000\t0.033856\t0.033856\t16.000
+9.0000\t0.030255\t0.030255\t18.000
+9.0000\t0.031326\t0.031326\t18.000
+9.0000\t0.033092\t0.033092\t18.000
+9.0000\t0.033902\t0.033902\t18.000
+9.0000\t0.035936\t0.035936\t18.000
+10.000\t0.030462\t0.030462\t20.000
+10.000\t0.031035\t0.031035\t20.000
+10.000\t0.033947\t0.033947\t20.000
+10.000\t0.037356\t0.037356\t20.000
+10.000\t0.037365\t0.037365\t20.000
+11.000\t0.029906\t0.029906\t22.000
+11.000\t0.030324\t0.030324\t22.000
+11.000\t0.033989\t0.033989\t22.000
+11.000\t0.037212\t0.037212\t22.000
+11.000\t0.037230\t0.037230\t22.000
+12.000\t0.029064\t0.029064\t24.000
+12.000\t0.029351\t0.029351\t24.000
+12.000\t0.034028\t0.034028\t24.000
+12.000\t0.037049\t0.037049\t24.000
+12.000\t0.037086\t0.037086\t24.000
+13.000\t0.027831\t0.027831\t26.000
+13.000\t0.028008\t0.028008\t26.000
+13.000\t0.034060\t0.034060\t26.000
+13.000\t0.036872\t0.036872\t26.000
+13.000\t0.036933\t0.036933\t26.000
+14.000\t0.025622\t0.025622\t28.000
+14.000\t0.025956\t0.025956\t28.000
+14.000\t0.034087\t0.034087\t28.000
+14.000\t0.036687\t0.036687\t28.000
+14.000\t0.036737\t0.036737\t28.000
+15.000\t0.022955\t0.022955\t30.000
+15.000\t0.023024\t0.023024\t30.000
+15.000\t0.034108\t0.034108\t30.000
+15.000\t0.036498\t0.036498\t30.000
+15.000\t0.036596\t0.036596\t30.000
+16.000\t0.017500\t0.017500\t32.000
+16.000\t0.017522\t0.017522\t32.000
+16.000\t0.034132\t0.034132\t32.000
+16.000\t0.036323\t0.036323\t32.000
+16.000\t0.036391\t0.036391\t32.000
+17.000\t0.011365\t0.011365\t34.000
+17.000\t0.011552\t0.011552\t34.000
+17.000\t0.034176\t0.034176\t34.000
+17.000\t0.036197\t0.036197\t34.000
+17.000\t0.036326\t0.036326\t34.000
+18.000\t0.0059123\t0.0059123\t36.000
+18.000\t0.0061907\t0.0061907\t36.000
+18.000\t0.034271\t0.034271\t36.000
+18.000\t0.036173\t0.036173\t36.000
+18.000\t0.036367\t0.036367\t36.000
+19.000\t0.00086503\t0.00086503\t38.000
+19.000\t0.0012654\t0.0012654\t38.000
+19.000\t0.034446\t0.034446\t38.000
+19.000\t0.036297\t0.036297\t38.000
+19.000\t0.036452\t0.036452\t38.000
+20.000\t0.0013452\t0.0013452\t40.000
+20.000\t0.0013993\t0.0013993\t40.000
+20.000\t0.034714\t0.034714\t40.000
+20.000\t0.036590\t0.036590\t40.000
+20.000\t0.036662\t0.036662\t40.000`;
+
+      /* ============================================================
+         5. RENDER
+         ============================================================ */
+
+      function setStatus(msg, isError) {
+        statusLine.textContent = msg;
+        statusLine.classList.toggle('error', !!isError);
+      }
+
+      function currentRangeFilter(points) {
+        const lo = rangeMin.value !== '' ? parseFloat(rangeMin.value) : -Infinity;
+        const hi = rangeMax.value !== '' ? parseFloat(rangeMax.value) : Infinity;
+        return points.filter(p => p.x >= lo && p.x <= hi);
+      }
+
+      function renderChart() {
+        if (!parsed) return;
+        if (typeof window.Chart === 'undefined') {
+          setStatus('Chart engine still loading — try again in a second.', true);
+          return;
+        }
+
+        const fitMethod = fitMethodSelect.value;
+        const breakEnabled = breakToggle.checked;
+        const jumpThreshold = parseFloat(breakThresholdSlider.value);
+        const simplifyEnabled = simplifyToggle.checked;
+        const simplifyTol = parseFloat(simplifyTolSlider.value);
+        const resolution = parseInt(resSlider.value, 10);
+        const showMarkers = markersToggle.checked;
+        const markerSize = parseFloat(markerSizeSlider.value);
+        const datasets = [];
+        fittedStates = [];
+
+        parsed.states.forEach((rawPoints, i) => {
+          const points = currentRangeFilter(rawPoints);
+          const rawXs = points.map(p => p.x);
+          const rawYs = points.map(p => p.y);
+          const color = colorForState(i);
+
+          const stateFit = fitStateCurve(rawXs, rawYs, fitMethod, breakEnabled, jumpThreshold, simplifyEnabled, simplifyTol);
+          fittedStates.push(stateFit);
+
+          if (stateFit.xs.length > 0) {
+            // Generate continuous sampled curves per subfit
+            const curveData = [];
+            stateFit.subfits.forEach((sf, sfIdx) => {
+              if (sf.xs.length >= 2) {
+                const sMin = sf.xs[0];
+                const sMax = sf.xs[sf.xs.length - 1];
+                const numSteps = Math.max((sf.xs.length - 1) * resolution, 2);
+                for (let s = 0; s <= numSteps; s++) {
+                  const x = sMin + (sMax - sMin) * (s / numSteps);
+                  const y = evalSubfit(sf, x);
+                  curveData.push({ x, y });
+                }
+                if (sfIdx < stateFit.subfits.length - 1) {
+                  // Disconnect lines visually across detected jumps in Chart.js
+                  curveData.push({ x: NaN, y: NaN });
+                }
+              } else if (sf.xs.length === 1) {
+                curveData.push({ x: sf.xs[0], y: sf.ys[0] });
+              }
+            });
+
+            datasets.push({
+              label: stateLabel(i),
+              data: curveData,
+              borderColor: color,
+              backgroundColor: color,
+              borderWidth: 2.4,
+              pointRadius: 0,
+              tension: 0,
+              fill: false,
+              spanGaps: false,
+              order: 2
+            });
+
+            datasets.push({
+              label: stateLabel(i) + ' (data)',
+              data: points,
+              borderColor: color,
+              pointBackgroundColor: '#fff',
+              pointBorderColor: color,
+              pointBorderWidth: markerSize > 0 ? 1.6 : 0,
+              pointRadius: showMarkers ? markerSize : 0,
+              pointHoverRadius: showMarkers ? Math.max(markerSize + 1, 3) : 3,
+              showLine: false,
+              hideInLegend: true,
+              order: 1
+            });
+          }
+        });
+
+        // interpolation query marker
+        const q = queryInput.value !== '' ? parseFloat(queryInput.value) : null;
+        if (q !== null && !Number.isNaN(q) && fittedStates.some(s => s.xs.length > 0)) {
+          const qpoints = fittedStates
+            .filter(s => s.xs.length > 0)
+            .map(s => ({ x: q, y: evalStateCurve(s, q) }));
+          datasets.push({
+            label: 'Query',
+            data: qpoints,
+            showLine: false,
+            pointStyle: 'rectRot',
+            pointRadius: 7,
+            pointBorderWidth: 2,
+            pointBorderColor: '#16202A',
+            pointBackgroundColor: '#F6C453',
+            hideInLegend: true,
+            order: 0
+          });
+        }
+
+        const ctx = el('chartCanvas').getContext('2d');
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, {
+          type: 'line',
+          data: { datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 350 },
+            interaction: { mode: 'nearest', intersect: false },
+            scales: {
+              x: {
+                type: 'linear',
+                title: { display: true, text: xLabelInput.value || 'Distance', font: { family: "'IBM Plex Sans'", size: 13, weight: '600' }, color: '#16202A' },
+                grid: { color: 'rgba(22,32,42,0.06)' },
+                ticks: { font: { family: "'IBM Plex Mono'", size: 11 }, color: '#5B6B7A' }
+              },
+              y: {
+                title: { display: true, text: yLabelInput.value || 'Energy', font: { family: "'IBM Plex Sans'", size: 13, weight: '600' }, color: '#16202A' },
+                grid: { color: 'rgba(22,32,42,0.06)' },
+                ticks: { font: { family: "'IBM Plex Mono'", size: 11 }, color: '#5B6B7A' }
+              }
+            },
+            plugins: {
+              title: {
+                display: true,
+                text: titleInput.value || 'Energy vs. Distance',
+                font: { family: "'IBM Plex Mono'", size: 16, weight: '700' },
+                color: '#16202A',
+                padding: { bottom: 14 }
+              },
+              legend: {
+                position: 'right',
+                labels: {
+                  filter: (item, data) => !data.datasets[item.datasetIndex].hideInLegend,
+                  usePointStyle: true,
+                  font: { family: "'IBM Plex Sans'", size: 12.5 },
+                  color: '#16202A'
+                }
+              },
+              tooltip: {
+                titleFont: { family: "'IBM Plex Mono'" },
+                bodyFont: { family: "'IBM Plex Mono'" },
+                callbacks: {
+                  label: ctx => {
+                    const dsLabel = ctx.dataset.label.replace(' (data)', '');
+                    return `${dsLabel}: ${ctx.parsed.y.toFixed(6)} eV @ ${ctx.parsed.x.toFixed(3)} nm`;
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        updateLcd(q);
+      }
+
+      function updateLcd(q) {
+        if (!fittedStates || q === null || Number.isNaN(q)) {
+          lcdReadout.innerHTML = '<div class="lcd-empty">Plot data, then enter a distance above.</div>';
+          return;
+        }
+        let html = `<div class="lcd-row"><span>distance</span><span class="val">${q} nm</span></div>`;
+        fittedStates.forEach((s, i) => {
+          if (s.xs.length === 0) return;
+          const val = evalStateCurve(s, q);
+          html += `<div class="lcd-row"><span>${stateLabel(i)}</span><span class="val">${val.toFixed(6)} eV</span></div>`;
+        });
+        lcdReadout.innerHTML = html;
+      }
+
+      /* ============================================================
+         6. EVENTS
+         ============================================================ */
+
+      function doParseAndPlot() {
+        const result = parseData(dataInput.value);
+        if (!result) {
+          parsed = null;
+          setStatus('No valid numeric rows found. Check the data format.', true);
+          return;
+        }
+        parsed = result;
+        metaStates.textContent = result.states.length;
+        metaPoints.textContent = result.rowCount;
+        metaRange.textContent = `${result.dMin} – ${result.dMax} nm`;
+        rangeMin.value = result.dMin;
+        rangeMax.value = result.dMax;
+        tblFrom.value = result.dMin;
+        tblTo.value = result.dMax;
+        setStatus(`Parsed ${result.rowCount} rows → ${result.states.length} state(s) across ${result.distanceCount} distance(s).`, false);
+        renderChart();
+      }
+
+      plotBtn.addEventListener('click', doParseAndPlot);
+      exampleBtn.addEventListener('click', () => { dataInput.value = EXAMPLE_DATA; doParseAndPlot(); });
+      clearBtn.addEventListener('click', () => {
+        dataInput.value = '';
+        parsed = null; fittedStates = null;
+        if (chart) { chart.destroy(); chart = null; }
+        metaStates.textContent = metaPoints.textContent = metaRange.textContent = '—';
+        setStatus('Waiting for data…', false);
+        lcdReadout.innerHTML = '<div class="lcd-empty">Plot data, then enter a distance above.</div>';
+      });
+
+      [titleInput, xLabelInput, yLabelInput, rangeMin, rangeMax].forEach(input => {
+        input.addEventListener('input', () => { if (parsed) renderChart(); });
+      });
+
+      fitMethodSelect.addEventListener('change', () => { if (parsed) renderChart(); });
+      breakToggle.addEventListener('change', () => {
+        breakConfigRow.style.display = breakToggle.checked ? 'block' : 'none';
+        if (parsed) renderChart();
+      });
+      breakThresholdSlider.addEventListener('input', () => {
+        breakThresholdValue.textContent = parseFloat(breakThresholdSlider.value).toFixed(4);
+        if (parsed) renderChart();
+      });
+      simplifyToggle.addEventListener('change', () => {
+        simplifyConfigRow.style.display = simplifyToggle.checked ? 'block' : 'none';
+        if (parsed) renderChart();
+      });
+      simplifyTolSlider.addEventListener('input', () => {
+        simplifyTolValue.textContent = parseFloat(simplifyTolSlider.value).toFixed(4);
+        if (parsed) renderChart();
+      });
+
+      resSlider.addEventListener('input', () => {
+        resValue.textContent = resSlider.value;
+        if (parsed) renderChart();
+      });
+      markersToggle.addEventListener('change', () => {
+        markerSizeSlider.disabled = !markersToggle.checked;
+        if (parsed) renderChart();
+      });
+      markerSizeSlider.addEventListener('input', () => {
+        markerSizeValue.textContent = markerSizeSlider.value;
+        if (parsed) renderChart();
+      });
+      queryInput.addEventListener('input', () => { if (parsed) renderChart(); });
+
+      downloadPngBtn.addEventListener('click', () => {
+        if (!chart) return;
+        const a = document.createElement('a');
+        a.href = chart.toBase64Image();
+        a.download = (titleInput.value || 'energy_chart').replace(/\s+/g, '_') + '.png';
+        a.click();
+      });
+
+      /* ---------- interpolation table ---------- */
+      tblBuildBtn.addEventListener('click', () => {
+        if (!fittedStates) { setStatus('Plot data first before building a table.', true); return; }
+        const from = parseFloat(tblFrom.value);
+        const to = parseFloat(tblTo.value);
+        const step = parseFloat(tblStep.value);
+        if ([from, to, step].some(Number.isNaN) || step <= 0 || to < from) {
+          setStatus('Check the From / To / Step values for the table.', true);
+          return;
+        }
+        const xs = [];
+        for (let x = from; x <= to + 1e-9; x += step) xs.push(parseFloat(x.toFixed(6)));
+
+        const activeStates = fittedStates.map((s, i) => ({ s, i })).filter(o => o.s.xs.length > 0);
+        let thead = '<tr><th>Distance (nm)</th>' + activeStates.map(o => `<th>${stateLabel(o.i)} (eV)</th>`).join('') + '</tr>';
+        let tbody = '';
+        const rows = [];
+        xs.forEach(x => {
+          const rowVals = activeStates.map(o => evalStateCurve(o.s, x));
+          rows.push([x, ...rowVals]);
+          tbody += `<tr><td>${x}</td>${rowVals.map(v => `<td>${v.toFixed(6)}</td>`).join('')}</tr>`;
+        });
+        interpTable.innerHTML = `<thead>${thead}</thead><tbody>${tbody}</tbody>`;
+        tableScroll.style.display = 'block';
+        tblDownloadBtn.style.display = 'inline-block';
+        lastTableRows = { header: ['Distance (nm)', ...activeStates.map(o => stateLabel(o.i) + ' (eV)')], rows };
+      });
+
+      tblDownloadBtn.addEventListener('click', () => {
+        if (!lastTableRows) return;
+        let csv = lastTableRows.header.join(',') + '\n';
+        lastTableRows.rows.forEach(r => { csv += r.map(v => typeof v === 'number' ? v : v).join(',') + '\n'; });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'interpolated_energies.csv';
+        a.click();
+      });
+
+      /* ---------- init (wait for Chart.js, in case a CDN is briefly slow) ---------- */
+      function whenChartReady(cb, attempts) {
+        attempts = attempts || 0;
+        if (typeof window.Chart !== 'undefined') { cb(); return; }
+        if (attempts > 100) {
+          setStatus('Could not load the charting library. Check your connection and reload the page.', true);
+          return;
+        }
+        setTimeout(() => whenChartReady(cb, attempts + 1), 50);
+      }
+
+      dataInput.value = EXAMPLE_DATA;
+      setStatus('Loading chart engine…', false);
+      whenChartReady(doParseAndPlot);
+
+    })();
+  </script>
+</body>
+
+</html>
