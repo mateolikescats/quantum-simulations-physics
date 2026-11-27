@@ -1,31 +1,84 @@
 # Quantum Simulations & Physics
 
-Advanced research and simulations in quantum mechanics, focusing on the behavior of impurities in nanostructures.
+Numerical quantum mechanics research on **electrons bound to donor impurities in
+concentric quantum rings**. Spectra are computed with the finite element method in COMSOL,
+then post‑processed and documented with scripts and LaTeX.
 
 ## 🛠️ Tech Stack
-- **Simulation:** COMSOL Multiphysics.
-- **Documentation:** LaTeX, PDF.
-- **Physics:** Quantum Mechanics, Nanostructures, Schrödinger Equation.
+
+| Area | Tools |
+|---|---|
+| Simulation | COMSOL Multiphysics: Schrödinger Equation interface, eigenvalue studies, parametric sweeps |
+| Automation | COMSOL **Java API** (`com.comsol.model.*`) for scripted sweeps and table exports |
+| Analysis | Python: NumPy, Matplotlib (including `FuncAnimation`), Pillow for GIF assembly |
+| Visualization | Self‑contained HTML/JavaScript explorer with Chart.js for COMSOL tables (`COMSOL_plotter_raw_data.html`) |
+| Documentation | LaTeX reports, with tables and sections generated from Python |
+| Physics | Effective‑mass Schrödinger equation, Coulomb impurity potentials, quantum confinement, perturbation theory |
 
 ## 📂 Access to Raw Data
-Due to the size of the COMSOL models and raw data, the complete simulation archive is stored privately. 
-**Please contact me directly to request access to the full simulation files.**
+Due to the size of the COMSOL models and raw data, the complete simulation archive is stored privately.
+**Please contact me directly to request access to the full simulation files.** This includes
+the `.mph` models (~0.8 GB) and the exported eigenvalue tables that the analysis scripts read.
 
 ## 🚀 Project Organization
 
 ### 1. Quantum Rings Research (`Quantum_Rings_Project/`)
-A deep dive into the behavior of electrons in concentric quantum rings.
-- **Proyecto 2026-1**: Initial modeling and setup of the quantum system.
-- **Proyecto 2026-2**: Advanced analysis including:
-    - **Symmetry Sweeps**: Analysis of energy levels across different spatial and angular symmetries.
-    - **Field Influence**: Study of electric and magnetic field effects on impurity energy levels.
-    - **Probability Densities**: Calculation of $\phi^2$ (probability density) for different deformation states.
-    - **Academic Output**: Comprehensive research paper on electron impurities in concentric rings.
+
+**The system:** a 2D structure of two concentric rings (circular, elliptical or
+super‑elliptical, with exponent *n* or *r*). It's populated by two donor impurities
+D₁ and D₂ whose Coulomb potential binds the electron. The goal is to see how the
+energy levels E₁…E₅ and the probability densities |ψ|² respond to the geometry,
+the donor positions and external fields.
+
+- **`COMSOL_plotter_raw_data.html`**: "Donor‑Pair Energy Explorer". Paste a table
+  copied from COMSOL to get interactive energy‑vs‑parameter plots in the browser. Used
+  to produce the spectrum figures.
+- **Proyecto 2026‑1**: initial modeling and setup of the quantum system.
+- **Proyecto 2026‑2** (`Proyecto 2026-2/`):
+    - **`quantum_ellipsoidal_rings.tex`**: paper draft, *Two‑Electron Concentric Double
+      Quantum Ellipsoidal Rings Under a Two‑Impurity Potential*. It covers the two‑electron
+      Hamiltonian with electron–electron repulsion, core geometry case studies and the
+      evolution of the spectrum.
+    - **`graphs/`**: symmetry sweeps along x and y and in angle, electric and magnetic field
+      sweeps, and |ψ|² maps for undeformed and deformed cores. `simmetry_y_pos_sweep/report/`
+      holds a report on the ground‑state probability densities.
+    - **`Anillos cuánticos 2D/Casos/`**: four study cases and their reports:
+        1. and 2. Symmetric donors at ±d/2 for circular and elliptical cores (n = 2, 3, 4).
+        3. Donors forming an angle θ at a fixed radius (R from 1.5 to 36 nm).
+        4. Both donors on the same side, with D₁ fixed and D₂ swept.
+    - **`Anillos cuánticos 2D/R_int_var/`**: inner‑ring radius sweep with a
+      super‑elliptical central barrier (r = 2, 3, 4) at donor separations
+      ξ = 2.5, 5, 7.5 and 10 nm. The pipeline is fully scripted:
+      `RunR4.java` drives COMSOL and exports `schr.Ei` plus the donor–donor term.
+      `make_figs.py`, `metrics.py` and `gen_sections.py` generate the figures, LaTeX
+      metric tables and report sections. `make_gifs.py` animates the spectrum as the
+      geometry changes (`informe/gifs/`). The result is `informe/informe_R_int_var.pdf`.
+    - **`resultados_casos/`**: consolidated results report for the four cases, plus
+      `observaciones_simulacion_2026` documenting numerical issues found in the energy curves
+      and exported densities, and which conclusions depend on them.
+    - **`paper/`**: reference paper on an electron in two concentric rings with two impurities.
 
 ### 2. Academic Foundations (`Homework/`)
 Core simulations and theoretical exercises.
 - **Perturbation Theory**: Analysis of potential wells and perturbations.
 - **COMSOL Exercises**: Fundamental simulations of quantum confinement and spectral analysis.
 
+## 🧠 Methods and paradigms
+
+- **Finite element eigenvalue problems:** discretized Schrödinger equation, mesh and
+  geometry studies, multi‑level spectra instead of ground state only.
+- **Parametric exploration:** systematic sweeps over geometry (exponent, inner radius,
+  deformation), impurity configuration (distance, angle, asymmetry) and external fields.
+- **Simulation as code:** COMSOL scripted through its Java API and analysis in Python, so
+  every figure and table in the reports can be regenerated from the exported data.
+- **Reproducible reporting:** LaTeX sections and tables generated by script, with figures
+  produced by the same pipeline.
+- **Critical review of numerics:** a separate document tracks artifacts and
+  inconsistencies (level crossings, export problems) before results are interpreted.
+
 ## 📈 Workflow
-`Mathematical Modeling` $\rightarrow$ `COMSOL Geometry Definition` $\rightarrow$ `Physics Implementation` $\rightarrow$ `Parametric Sweep` $\rightarrow$ `Data Analysis` $\rightarrow$ `Technical Paper`
+`Mathematical Modeling` → `COMSOL Geometry Definition` → `Physics Implementation` → `Parametric Sweep (Java API)` → `Python Analysis & Animation` → `LaTeX Report / Paper`
+
+---
+
+Author: Mateo Quiceno Zapata

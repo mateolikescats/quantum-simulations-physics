@@ -1,0 +1,586 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Paquetes ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\graphicspath{{figs/}}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[sub]{font=footnotesize}
+
+% --- Notación ---
+\newcommand{\nm}{\,\text{nm}}
+\newcommand{\meV}{\,\text{meV}}
+\newcommand{\Vdd}{V_{DD}}
+
+% --- Cajas ---
+\newtcolorbox{resumen}[1]{colback=blue!3,colframe=blue!50!black,
+  fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+
+% Densidad de probabilidad: #1 archivo, #2 etiqueta
+\newcommand{\dens}[2]{\begin{subfigure}[t]{0.2\textwidth}\centering
+  \includegraphics[width=\linewidth]{#1}\caption{#2}\end{subfigure}}
+% Gráfica de energía a ancho medio
+\newcommand{\dq}[2]{\begin{subfigure}[t]{0.155\textwidth}\centering
+  \includegraphics[width=\linewidth]{#1}\caption{#2}\end{subfigure}}
+\newcommand{\energia}[1]{\includegraphics[width=0.72\textwidth]{#1}}
+
+\title{\textbf{Resultados de los casos de estudio}\\[4pt]
+\large Complejo molecular $D_2^+$ en anillos concéntricos\\ con cráter central superelíptico}
+\author{Mateo Quiceno}
+\date{Octubre 2026}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\section{Modelo y cómo leer las gráficas}
+% ============================================================
+
+Un electrón ($m^*=0.067\,m_0$) en la estructura 2D de cinco regiones
+(cráter $V_0$ / anillo 1 / barrera $V_0$ / anillo 2 / exterior $V_0$), con
+$V_0=228\meV$, $R_1=10\nm$, $R_2=16\nm$, $R_3=24\nm$ y dominio $L=40\nm$.
+Los donadores entran como potenciales de Coulomb regularizados
+($a_{\text{reg}}=0.2\nm$, $\varepsilon_r=12.5$). La energía graficada es
+\begin{equation}
+  E_i = \varepsilon_i + \Vdd(d), \qquad
+  \Vdd(d)=\frac{e^2}{4\pi\varepsilon_0\varepsilon_r d}\quad(d\ge1\nm),
+\end{equation}
+donde $\varepsilon_i$ es el autovalor electrónico y $\Vdd$ la repulsión entre
+donadores. Cráteres simulados en COMSOL:
+
+\begin{center}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Cráter & $a$ (eje $x$) & $b$ (eje $y$) & $\tau$ \\
+\midrule
+Circular / supercircular & $5\nm$ & $5\nm$ & 2, 3, 4 \\
+Elíptico / superelíptico ($\tfrac34a,\ \tfrac38b$ con $a=b=5\nm$) & $3.75\nm$ & $1.875\nm$ & 2, 3, 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent El cráter elíptico es \emph{más pequeño} que el circular, de modo
+que el anillo 1 se comporta casi como un disco de radio $R_1$ con un hueco
+pequeño. Esto explica la mayor parte de las diferencias entre ambas familias.
+
+\begin{resumen}{Claves de lectura (válidas para todos los casos)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Mínimo de $E_1$}: los donadores están dentro de un pozo
+        (anillo 1 o anillo 2), donde el electrón puede ligarse a ellos.
+  \item \textbf{$E_1\simeq E_2$}: estado ligante y antiligante degenerados.
+        El electrón está localizado en uno de los dos donadores y el túnel
+        entre ellos es despreciable.
+  \item \textbf{Meseta plana}: el electrón está ligado a un solo donador.
+        La atracción del donador lejano ($\sim -e^2/\varepsilon r$) compensa
+        su repulsión con el otro donador ($+\Vdd$), así que el donador lejano
+        es prácticamente ``invisible''.
+  \item \textbf{Anticruce $E_1$--$E_2$}: el electrón pasa de un anillo (o
+        de un donador) al otro. Cuanto más agudo es, más débil es el
+        acoplamiento a través de la barrera.
+\end{itemize}
+\end{resumen}
+
+
+\subsection*{Resumen de resultados}
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright}p{4.3cm} >{\raggedright}p{4.6cm} >{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+Caso & Configuración & Estado base más estable & Papel del cráter \\
+\midrule
+1 & Simétricos, cráter circular, $\tau=2,3,4$
+  & $E_1\approx3.5\meV$ en $d\approx40\nm$ (ambos en el anillo 2, $E_1=E_2$)
+  & Solo el mínimo del anillo 1 ($\approx35\meV$) \\
+2 & Simétricos, cráter elíptico, $\tau=2,3,4$
+  & $E_1\approx3$--$6\meV$ en $d\approx12\nm$ y $3.5\meV$ en $d\approx40\nm$
+  & Mínimo del anillo 1 profundo; $\tau$ lo sube $\sim1.5\meV$ por paso \\
+3 & Misma distancia $R$, se barre el ángulo
+  & $E_1\approx-11\meV$ con $R=20\nm$ y $d\approx4.3\nm$
+  & Importa solo para $R\le13\nm$ \\
+4 & Mismo lado, $D_1$ fijo
+  & $E_1\approx3.3\meV$ con $D_2$ en $x_2=20\nm$
+  & Decide cuántas transferencias entre anillos hay \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================
+\section{Casos 1 y 2: donadores simétricos, $D_{1,2}=(\mp d/2,\,0)$}
+% ============================================================
+
+Se barre $d$ con $\tau=2,3,4$. Caso 1: cráter circular; caso 2: cráter
+elíptico. Para cada exponente se muestra la gráfica $E(d)$ y, justo debajo,
+$|\psi_1|^2$ en sus puntos importantes. Hitos de cada donador ($\xi=d/2$):
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Evento & Caso 1 & Caso 2 \\
+\midrule
+Sale del cráter ($\xi=a$)             & $d=10\nm$ & $d=7.5\nm$ \\
+Entra a la barrera ($\xi=R_1$)        & \multicolumn{2}{c}{$d=20\nm$} \\
+Entra al anillo 2 ($\xi=R_2$)         & \multicolumn{2}{c}{$d=32\nm$} \\
+Centro del anillo 2 ($\xi=20\nm$)     & \multicolumn{2}{c}{$d=40\nm$} \\
+Sale al exterior ($\xi=R_3$)          & \multicolumn{2}{c}{$d=48\nm$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\subsection{Caso 1: cráter circular}
+% ------------------------------------------------------------
+
+\begin{resumen}{Lo que se repite en los tres exponentes}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item $d<10\nm$: los donadores están dentro del cráter y el electrón no los
+        alcanza. Domina $\Vdd\propto1/d$ y los cinco niveles van juntos.
+  \item $d\simeq14.5$--$15\nm$ ($\xi\simeq7.5\nm$, centro del anillo 1):
+        mínimo local con $E_2-E_1\approx2\meV$. El par ligante/antiligante está
+        poco desdoblado porque el anillo 1 es estrecho ($5\nm$) y el túnel
+        alrededor del cráter es débil.
+  \item $d\simeq17$--$18\nm$: pequeño máximo de $E_1$ y anticruces de
+        $E_3$--$E_5$ cuando los donadores se acercan a $R_1$.
+  \item $20<d<40\nm$: los donadores cruzan la barrera y $E_1$ baja de forma
+        monótona porque el electrón se transfiere al anillo 2.
+  \item $d\simeq40\nm$ (centro del anillo 2): mínimo global con $E_1=E_2$ y un
+        salto de $\sim34\meV$ hasta $E_3$.
+  \item $d>48\nm$: los donadores salen al exterior y $E_1$ sube hacia los
+        niveles libres del anillo 2.
+\end{itemize}
+\end{resumen}
+
+\subsubsection*{Caso 1, $\tau=2$}
+
+\begin{figure}[H]
+\centering\energia{c1_n2.png}\\[2pt]
+\dens{d1_n2_10.png}{$d=10\nm$}\hspace{1em}\dens{d1_n2_12.png}{$d=12\nm$}\hspace{1em}
+\dens{d1_n2_18.png}{$d=18\nm$}\hspace{1em}\dens{d1_n2_30.png}{$d=30\nm$}\\[2pt]
+\dens{d1_n2_40.4a.png}{$d=40.4\nm$ (deg.~1)}\hspace{1em}
+\dens{d1_n2_40.4b.png}{$d=40.4\nm$ (deg.~2)}\hspace{1em}
+\dens{d1_n2_50.png}{$d=50\nm$}
+\caption{Caso 1, $\tau=2$. Arriba: $E_1,\dots,E_5$ en función de $d$. Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c1n2}\label{fig:d1n2}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item (a),(b) Con los donadores en el borde del cráter el electrón forma dos
+        picos nítidos sobre ellos.
+  \item (c) En $d=18\nm$ los picos conviven con una componente extendida por
+        todo el anillo 1: es la zona de anticruces.
+  \item (d) En $d=30\nm$ el electrón ya está en el anillo 2, en dos lóbulos
+        anchos frente a los donadores.
+  \item (e),(f) En $d=40.4\nm$ los dos estados degenerados son combinaciones
+        arbitrarias localizadas en cada donador. Esa es la firma de
+        $E_1=E_2$.
+  \item (g) Con los donadores en el exterior el electrón sigue en el anillo 2,
+        polarizado hacia ellos.
+\end{itemize}
+
+\subsubsection*{Caso 1, $\tau=3$}
+
+\begin{figure}[H]
+\centering\energia{c1_n3.png}\\[2pt]
+\dens{d1_n3_11.2.png}{$d=11.2\nm$}\hspace{1em}\dens{d1_n3_15.2.png}{$d=15.2\nm$}\hspace{1em}
+\dens{d1_n3_17.2.png}{$d=17.2\nm$}\\[2pt]
+\dens{d1_n3_30.png}{$d=30\nm$}\hspace{1em}
+\dens{d1_n3_40.4a.png}{$d=40.4\nm$ (deg.~1)}\hspace{1em}
+\dens{d1_n3_40.4b.png}{$d=40.4\nm$ (deg.~2)}
+\caption{Caso 1, $\tau=3$. Arriba: $E_1,\dots,E_5$ en función de $d$. Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c1n3}\label{fig:d1n3}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Mínimo del anillo 1: $E_1\approx35\meV$ en $d\approx15\nm$. Ahí (b) el
+        electrón está concentrado en dos picos sobre los donadores.
+  \item (a) En $d=11.2\nm$, justo al salir del cráter, además de los picos
+        aparece una componente apreciable en el anillo 1. Con $\tau=2$ esa
+        componente es casi nula: el cráter más cuadrado empuja al electrón
+        hacia el anillo.
+  \item (c) En el máximo ($d\approx17\nm$) la componente extendida domina, igual
+        que con $\tau=2$.
+  \item (d)--(f) Para $d\ge30\nm$ las densidades son las mismas que con
+        $\tau=2$: el electrón está en el anillo 2 y no ve el cráter.
+\end{itemize}
+
+\subsubsection*{Caso 1, $\tau=4$}
+
+\begin{figure}[H]
+\centering\energia{c1_n4.png}\\[2pt]
+\dens{d1_n4_12.png}{$d=12\nm$}\hspace{1em}\dens{d1_n4_14.4.png}{$d=14.4\nm$}\hspace{1em}
+\dens{d1_n4_16.8.png}{$d=16.8\nm$}\hspace{1em}\dens{d1_n4_30.png}{$d=30\nm$}\\[2pt]
+\dens{d1_n4_39.6a.png}{$d=39.6\nm$ (deg.~1)}\hspace{1em}
+\dens{d1_n4_39.6b.png}{$d=39.6\nm$ (deg.~2)}\hspace{1em}
+\dens{d1_n4_50.png}{$d=50\nm$}
+\caption{Caso 1, $\tau=4$. Arriba: $E_1,\dots,E_5$ en función de $d$. Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c1n4}\label{fig:d1n4}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item La curva es casi idéntica a la de $\tau=3$. Solo difiere en
+        $\sim1$--$2\meV$ para $10<d<18\nm$, cuando los donadores están junto al
+        borde del cráter.
+  \item (a)--(c) Misma secuencia que con $\tau=3$: picos con fondo en el
+        anillo 1, picos nítidos en el mínimo ($d=14.4\nm$) y componente
+        extendida en el máximo ($d=16.8\nm$). El mínimo se corre levemente a
+        menor $d$.
+  \item (d)--(g) Para $d\ge30\nm$ no hay diferencia con $\tau=2,3$.
+\end{itemize}
+
+% ------------------------------------------------------------
+\subsection{Caso 2: cráter elíptico}
+% ------------------------------------------------------------
+
+\begin{resumen}{Lo que se repite en los tres exponentes}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Como el cráter es pequeño, el anillo 1 se parece a un disco. Por eso
+        el primer mínimo es \textbf{profundo}, en $d\approx11.5$--$12\nm$, con un
+        desdoblamiento ligante--antiligante grande, $E_2-E_1\approx11\meV$
+        (frente a $\sim2\meV$ en el caso 1): los dos donadores comparten una
+        región conectada y hay mucho túnel a través del centro.
+  \item $d\approx26$--$27.5\nm$ (donadores en la barrera): \textbf{máximo} de
+        $E_1\approx30\meV$ y anticruce $E_2$--$E_3$. Es la transferencia
+        anillo~1\,$\to$\,anillo~2.
+  \item $d\simeq40\nm$: $E_1\approx3.5\meV$ con $E_1=E_2$, \textbf{igual que en el
+        caso 1}. Ahí el cráter es irrelevante.
+\end{itemize}
+\end{resumen}
+
+\subsubsection*{Caso 2, $\tau=2$}
+
+\begin{figure}[H]
+\centering\energia{c2_n2.png}\\[2pt]
+\dens{d2_n2_4.png}{$d=4\nm$}\hspace{1em}\dens{d2_n2_11.2.png}{$d=11.2\nm$}\hspace{1em}
+\dens{d2_n2_20.png}{$d=20\nm$}\hspace{1em}\dens{d2_n2_27.2.png}{$d=27.2\nm$}\\[2pt]
+\dens{d2_n2_30.png}{$d=30\nm$}\hspace{1em}
+\dens{d2_n2_38.8a.png}{$d=38.8\nm$}\hspace{1em}
+\dens{d2_n2_50.png}{$d=50\nm$}
+\caption{Caso 2, $\tau=2$. Arriba: $E_1,\dots,E_5$ en función de $d$. Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c2n2}\label{fig:d2n2}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Primer mínimo: $E_1\approx3\meV$ en $d\approx11.5\nm$.
+  \item (a) Con $d=4\nm$ la densidad es un solo lóbulo, como un centro de
+        carga $2e$. (b) En el mínimo aparecen dos picos nítidos sobre los
+        donadores.
+  \item (c) Con $d=20\nm$ el electrón sigue en el anillo 1, estirado hacia los
+        donadores, que ya están en $R_1$.
+  \item (d) En $d=27.2\nm$ (máximo) coexisten una parte central y picos en el
+        anillo 2: la transferencia entre anillos está a medio camino.
+  \item (e)--(g) Desde $d=30\nm$ el electrón está en el anillo 2, igual que en
+        el caso 1.
+\end{itemize}
+
+\subsubsection*{Caso 2, $\tau=3$}
+
+\begin{figure}[H]
+\centering\energia{c2_n3.png}\\[2pt]
+\dens{d2_n3_4.png}{$d=4\nm$}\hspace{1em}\dens{d2_n3_11.2.png}{$d=11.2\nm$}\hspace{1em}
+\dens{d2_n3_20.4.png}{$d=20.4\nm$}\hspace{1em}\dens{d2_n3_27.2.png}{$d=27.2\nm$}\\[2pt]
+\dens{d2_n3_30.png}{$d=30\nm$}\hspace{1em}
+\dens{d2_n3_38.8a.png}{$d=38.8\nm$ (deg.~1)}\hspace{1em}
+\dens{d2_n3_38.8b.png}{$d=38.8\nm$ (deg.~2)}\hspace{1em}
+\dens{d2_n3_50.png}{$d=50\nm$}
+\caption{Caso 2, $\tau=3$. Arriba: $E_1,\dots,E_5$ en función de $d$. Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c2n3}\label{fig:d2n3}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Primer mínimo: $E_1\approx5\meV$. Al aumentar $\tau$ crece el área del
+        cráter, el mínimo sube y se corre levemente a mayor $d$.
+  \item (a)--(c) Igual que con $\tau=2$: un lóbulo, dos picos en el mínimo y
+        el electrón estirado en el anillo 1.
+  \item (d) En $d=27.2\nm$ la transferencia está casi completa: dominan los
+        picos del anillo 2 y solo queda un resto pequeño en el centro.
+  \item (f),(g) Los dos estados degenerados en $d=38.8\nm$, cada uno
+        localizado en un donador.
+\end{itemize}
+
+\subsubsection*{Caso 2, $\tau=4$}
+
+\begin{figure}[H]
+\centering\energia{c2_n4.png}\\[2pt]
+\dens{d2_n4_4.png}{$d=4\nm$}\hspace{1em}\dens{d2_n4_11.2.png}{$d=11.2\nm$}\hspace{1em}
+\dens{d2_n4_20.png}{$d=20\nm$}\hspace{1em}\dens{d2_n4_27.2.png}{$d=27.2\nm$}\\[2pt]
+\dens{d2_n4_30.png}{$d=30\nm$}\hspace{1em}
+\dens{d2_n4_38.8a.png}{$d=38.8\nm$ (deg.~1)}\hspace{1em}
+\dens{d2_n4_38.8b.png}{$d=38.8\nm$ (deg.~2)}\hspace{1em}
+\dens{d2_n4_50.png}{$d=50\nm$}
+\caption{Caso 2, $\tau=4$. Arriba: $E_1,\dots,E_5$ en función de $d$. Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c2n4}\label{fig:d2n4}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Primer mínimo: $E_1\approx6\meV$, el más alto de los tres exponentes.
+  \item (d) En $d=27.2\nm$ la transferencia ya ocurrió por completo: dos lóbulos
+        en el anillo 2 y nada en el centro. Comparando
+        figs.~\ref{fig:d2n2}d, \ref{fig:d2n3}d y \ref{fig:d2n4}d se ve que
+        \textbf{un cráter más grande adelanta la transferencia}.
+  \item El resto de las densidades coincide con $\tau=2,3$.
+\end{itemize}
+
+\begin{resumen}{Casos 1 y 2: círculo frente a elipse}
+La estructura de $E(d)$ es la misma en ambos: un mínimo en el centro de cada
+anillo, un máximo o hombro cuando los donadores cruzan la barrera y
+degeneración $E_1=E_2$ en el anillo 2. El cráter solo controla la parte del
+anillo 1 (profundidad del primer mínimo, desdoblamiento ligante--antiligante
+y posición de la transferencia entre anillos). Para $\xi>R_1$ los resultados
+son equivalentes, y el exponente $\tau$ deja de importar.
+\end{resumen}
+
+% ============================================================
+\section{Caso 3: barrido angular a radio fijo}
+% ============================================================
+
+Los donadores están sobre una circunferencia de radio $R$, simétricos
+respecto al eje $x$:
+\begin{equation}
+  D_1=R(\cos\phi,\ \sin\phi),\quad D_2=R(\cos\phi,\,-\sin\phi),\qquad d=2R\sin\phi,
+\end{equation}
+y se barre el semiángulo $\phi$ hasta $90^\circ$ (donadores en $(0,\pm R)$). Se
+usaron los \textbf{mismos radios} en los tres cráteres (círculo, elipse
+$\tau=2$, superelipse $\tau=3$): $R=1.5$ (cráter), $7.5$ (anillo 1), $13$
+(barrera), $20$ (centro del anillo 2) y $36\nm$ (exterior). Para el círculo
+se añadieron además $R=16$ y $24\nm$ (bordes del anillo 2).
+
+\begin{figure}[p]
+\centering
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{@{}r ccc@{}}
+ & \small Círculo & \small Elipse $\tau=2$ & \small Superelipse $\tau=3$\\
+\rotatebox{90}{\small\quad $R=1.5\nm$} &
+\includegraphics[width=0.315\textwidth]{c3_circ_R1.5.png} &
+\includegraphics[width=0.315\textwidth]{c3_el2_R1.5.png} &
+\includegraphics[width=0.315\textwidth]{c3_el3_R1.5.png} \\
+\rotatebox{90}{\small\quad $R=7.5\nm$} &
+\includegraphics[width=0.315\textwidth]{c3_circ_R7.5.png} &
+\includegraphics[width=0.315\textwidth]{c3_el2_R7.5.png} &
+\includegraphics[width=0.315\textwidth]{c3_el3_R7.5.png} \\
+\rotatebox{90}{\small\quad $R=13\nm$} &
+\includegraphics[width=0.315\textwidth]{c3_circ_R13.png} &
+\includegraphics[width=0.315\textwidth]{c3_el2_R13.png} &
+\includegraphics[width=0.315\textwidth]{c3_el3_R13.png} \\
+\rotatebox{90}{\small\quad $R=20\nm$} &
+\includegraphics[width=0.315\textwidth]{c3_circ_R20.png} &
+\includegraphics[width=0.315\textwidth]{c3_el2_R20.png} &
+\includegraphics[width=0.315\textwidth]{c3_el3_R20.png} \\
+\rotatebox{90}{\small\quad $R=36\nm$} &
+\includegraphics[width=0.315\textwidth]{c3_circ_R36.png} &
+\includegraphics[width=0.315\textwidth]{c3_el2_R36.png} &
+\includegraphics[width=0.315\textwidth]{c3_el3_R36.png} \\
+\end{tabular}
+\caption{Caso 3: $E_1,\dots,E_5$ en función del semiángulo $\phi$. Filas:
+radio; columnas: forma del cráter.}
+\label{fig:c3}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.45\textwidth}\includegraphics[width=\linewidth]{c3_circ_R16.png}\caption{Círculo, $R=16\nm$ ($=R_2$)}\end{subfigure}\hfill
+\begin{subfigure}{0.45\textwidth}\includegraphics[width=\linewidth]{c3_circ_R24.png}\caption{Círculo, $R=24\nm$ ($=R_3$)}\end{subfigure}
+\caption{Caso 3, radios adicionales del cráter circular.}
+\label{fig:c3b}
+\end{figure}
+
+\paragraph{Lectura por radio.}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item \textbf{$R=1.5\nm$ (cráter).} En la elipse y la superelipse ($\phi\ge20^\circ$),
+        las energías bajan de forma monótona siguiendo a $\Vdd$. No hay
+        mínimo, porque $d\le3\nm$ y la repulsión nunca se compensa. Como el
+        cráter es pequeño, el electrón se acerca a los donadores: el estado
+        base queda muy separado ($E_2-E_1\approx27\meV$ en $\phi=90^\circ$) y
+        $\tau=3$ queda $\sim3\meV$ por encima de $\tau=2$. En el círculo los
+        niveles casi no dependen de $\phi$ ($\Delta E<0.5\meV$).
+  \item \textbf{$R=7.5\nm$ (anillo 1).} Hay un \textbf{mínimo de equilibrio}
+        del complejo, es decir, una separación de enlace sobre el anillo. En el
+        círculo, $E_1\approx15\meV$ en $\phi\approx16^\circ$ ($d\approx4\nm$). En la
+        elipse y la superelipse es más profundo, $E_1\approx-2$ y $-1\meV$ en
+        $\phi\approx19^\circ$ ($d\approx5\nm$), porque el anillo 1 es más ancho.
+        En $\phi=90^\circ$ ($d=15\nm$) el círculo da $E_1\approx30.5\meV$ y la elipse
+        $\approx4.5\meV$, con $E_2\approx12.5\meV$. El anillo 1 todavía acopla a los
+        donadores opuestos ($E_1\neq E_2$).
+  \item \textbf{$R=13\nm$ (barrera).} Las tres geometrías son casi iguales.
+        $E_1$ baja de forma monótona y se satura en $\approx29$--$32\meV$ desde
+        $\phi\approx30^\circ$, sin mínimo profundo, porque el electrón no
+        puede entrar a la barrera para ligarse. Solo cambia el orden de los
+        niveles. En el círculo $E_1=E_2$ en $\phi=90^\circ$ (par localizado en
+        los donadores). En la elipse $E_1$ queda $\sim3\meV$ por debajo del par
+        $E_2=E_3$: el estado base es un estado del anillo 1 ancho y el par
+        localizado pasa a ser $E_2,E_3$.
+  \item \textbf{$R=20\nm$ (centro del anillo 2).} Es el mínimo más profundo de
+        todo el estudio: $E_1\approx-11\meV$ en $\phi\approx6^\circ$
+        ($d\approx4.3\nm$), \textbf{igual en las tres geometrías}. Para
+        $\phi\gtrsim40^\circ$, $E_1=E_2\approx3.5\meV$ (degenerados), lo mismo que en
+        los casos 1 y 2 con $d=40\nm$.
+  \item \textbf{$R=16$ y $24\nm$ (bordes del anillo 2, círculo).} Los mínimos
+        son menos profundos ($E_1\approx16.5\meV$ en $\phi\approx13^\circ$ y $E_1\approx17\meV$ en
+        $\phi\approx11^\circ$). Con $R=16$ hay un anticruce $E_1$--$E_2$ en
+        $\phi\approx23^\circ$. Con $R=24$, $E_1=E_2\approx23\meV$ desde $\phi\approx50^\circ$.
+  \item \textbf{$R=36\nm$ (exterior).} Las tres geometrías son idénticas. Las
+        energías bajan de forma monótona y quedan comprimidas entre
+        $37$ y $45\meV$: los donadores solo perturban débilmente los estados del
+        anillo 2.
+\end{itemize}
+
+\begin{resumen}{Caso 3 en una línea}
+Cuando ambos donadores están en un pozo, el complejo tiene una separación de
+equilibrio de $d\approx4$--$5\nm$ y es más estable cuanto más ancho es el pozo
+(anillo 2 $>$ anillo 1 elíptico $>$ anillo 1 circular). La forma del cráter
+solo importa para $R\le13\nm$. Para $R\ge20\nm$ círculo, elipse y superelipse
+coinciden, y pasar de $\tau=2$ a $\tau=3$ cambia las energías en $\lesssim3\meV$.
+\end{resumen}
+
+% ============================================================
+\section{Caso 4: donadores al mismo lado, $D_1$ fijo}
+% ============================================================
+
+$D_1=(x_1,0)$ fijo en $x_1=0$ (centro) o $x_1=7.5\nm$ (anillo 1), y
+$D_2=(x_2,0)$ se barre hacia afuera hasta $x_2=30\nm$, con el cráter
+circular y con el elíptico. Hitos de $D_2$: entra a la barrera en
+$x_2=R_1=10\nm$, al anillo 2 en $x_2=R_2=16\nm$ y al exterior en
+$x_2=R_3=24\nm$. Las densidades se calcularon para el cráter elíptico; en
+ellas el eje $x$ apunta hacia abajo a la derecha.
+
+% ------------------------------------------------------------
+\subsection{$D_1$ en el centro ($x_1=0$)}
+% ------------------------------------------------------------
+
+\subsubsection*{Cráter circular}
+
+\begin{figure}[H]
+\centering\energia{c4_Circulo_D1_0.png}
+\caption{Caso 4, círculo, $x_1=0$: $E_1,\dots,E_5$ en función de $x_2$.}
+\label{fig:c4c0}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item $E_1$ tiene un mínimo de $31\meV$ con $D_2$ en el centro del anillo 1
+        ($x_2\approx7.4\nm$), un máximo de $40\meV$ cuando $D_2$ llega a $R_1$
+        ($x_2\approx9.6\nm$, con anticruces $E_2$--$E_4$), y el mínimo profundo
+        de $3.4\meV$ en $x_2=20\nm$.
+  \item El estado ``electrón en el anillo 1 alrededor de $D_1$'' queda alto
+        ($E_2\approx38$--$39\meV$, meseta), porque el cráter de $5\nm$ aleja al
+        electrón de $D_1$. Ese estado nunca cruza a $E_1$: el estado base
+        siempre sigue a $D_2$.
+\end{itemize}
+
+\subsubsection*{Cráter elíptico}
+
+\begin{figure}[H]
+\centering\energia{c4_Elipse_D1_0.png}\\[2pt]
+\dq{d4_x0_6.2.png}{$x_2=6.2\nm$}\hfill\dq{d4_x0_10.png}{$x_2=10\nm$}\hfill
+\dq{d4_x0_16.png}{$x_2=16\nm$}\hfill\dq{d4_x0_20.png}{$x_2=20\nm$}\hfill
+\dq{d4_x0_23.png}{$x_2=23\nm$}\hfill\dq{d4_x0_24.png}{$x_2=24\nm$}
+\caption{Caso 4, elipse, $x_1=0$. Arriba: $E_1,\dots,E_5$ en función de $x_2$.
+Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c4e0}\label{fig:d4e0}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Con el cráter pequeño el electrón sí se acerca a $D_1$, y ese estado
+        baja a una meseta de $\approx20.5\meV$. Por eso $E_1$ sigue a $D_2$ solo
+        mientras este está en un pozo.
+  \item (a) Mínimo de $4.7\meV$ en $x_2\approx6.5\nm$: un pico sobre $D_2$ en el
+        anillo 1.
+  \item (b) Con $D_2$ en $R_1$ la densidad sigue en $D_2$ pero se alarga hacia
+        el anillo 1; $E_1$ sube hacia la meseta.
+  \item (c) Meseta: el electrón está alrededor de $D_1$, en dos lóbulos a los
+        lados del cráter aplanado.
+  \item (d),(e) Tras el anticruce muy agudo en $x_2\approx16.3\nm$ ($D_2$ entra
+        al anillo 2) el electrón salta a $D_2$, y se queda ahí mientras $D_2$
+        está en el anillo 2.
+  \item (f) Tras el segundo anticruce, en $x_2\approx23.7\nm$ ($D_2$ llega a
+        $R_3$), el electrón vuelve a $D_1$.
+\end{itemize}
+
+% ------------------------------------------------------------
+\subsection{$D_1$ en el anillo 1 ($x_1=7.5\nm$)}
+% ------------------------------------------------------------
+
+\subsubsection*{Cráter circular}
+
+\begin{figure}[H]
+\centering\energia{c4_Circulo_D1_7.5.png}
+\caption{Caso 4, círculo, $x_1=7.5\nm$: $E_1,\dots,E_5$ en función de $x_2$.}
+\label{fig:c4c75}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Para $x_2=10$--$14.5\nm$, $E_1$ es plano ($\approx33.5\meV$): el electrón
+        está en $D_1$, en el anillo 1.
+  \item En $x_2\approx15\nm$ hay un anticruce con $E_2$ y el electrón pasa a
+        $D_2$ en el anillo 2 (mínimo de $3.3\meV$ en $x_2=20$). Después $E_2$
+        continúa la meseta de $33\meV$ (el mismo estado ``en $D_1$'').
+  \item En $x_2=30\nm$, $E_1\approx31.5\meV$ se acerca a la meseta, pero no la
+        cruza dentro del rango barrido.
+\end{itemize}
+
+\subsubsection*{Cráter elíptico}
+
+\begin{figure}[H]
+\centering\energia{c4_Elipse_D1_7.5.png}\\[2pt]
+\begin{subfigure}[t]{0.2\textwidth}\centering
+  \includegraphics[width=\linewidth]{d4_x75_16.png}\caption{$x_2=16\nm$}\end{subfigure}\qquad
+\begin{subfigure}[t]{0.2\textwidth}\centering
+  \includegraphics[width=\linewidth]{d4_x75_20.png}\caption{$x_2=20\nm$}\end{subfigure}
+\caption{Caso 4, elipse, $x_1=7.5\nm$. Arriba: $E_1,\dots,E_5$ en función de $x_2$.
+Abajo: $|\psi_1|^2$ en los puntos importantes de la curva.}
+\label{fig:c4e75}\label{fig:d4e75}
+\end{figure}
+
+\begin{itemize}\setlength\itemsep{1pt}
+  \item La meseta ``en $D_1$'' baja a $\approx12.5\meV$, así que hay \emph{dos}
+        anticruces, en $x_2\approx17.4$ y $22.6\nm$.
+  \item (a) Antes del primer anticruce el electrón está en $D_1$. (b) Con $D_2$
+        en el centro del anillo 2 el electrón está en $D_2$. El electrón ocupa
+        el anillo 2 solo mientras $D_2$ está cerca del centro del anillo.
+\end{itemize}
+
+\begin{resumen}{Caso 4: círculo frente a elipse}
+El mínimo en $x_2=20\nm$ vale $\approx3.3\meV$ en los cuatro barridos y coincide
+con los casos 1--3 en el centro del anillo 2. Un donador en el centro del
+anillo 2 fija el estado base sin importar el cráter ni dónde esté el otro
+donador. El cráter solo fija la energía del estado competidor (electrón en el
+anillo 1 junto a $D_1$). Con eso decide cuántos anticruces, es decir,
+transferencias de carga entre anillos, aparecen: ninguno o uno con el círculo,
+dos con la elipse. La física es la misma en ambas geometrías.
+\end{resumen}
+
+% ============================================================
+\section{Conclusiones}
+% ============================================================
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item El estado base más estable aparece siempre con al menos un donador en
+        el centro del anillo 2, que es el pozo más ancho. Allí
+        $E_1\approx3.5\meV$ y es el mismo en todos los casos y geometrías.
+  \item Con ambos donadores en el mismo pozo existe una separación de
+        equilibrio $d\approx4$--$5\nm$. El mínimo más profundo,
+        $E_1\approx-11\meV$, está en el anillo 2.
+  \item Separados más de $\sim30\nm$ en el anillo 2, los donadores dan
+        $E_1=E_2$: el electrón queda localizado en uno de ellos y el túnel es
+        despreciable.
+  \item La forma del cráter (círculo/elipse) y el exponente $\tau$ solo
+        modifican los estados del anillo 1. Esos estados controlan la
+        profundidad del primer mínimo, el desdoblamiento ligante--antiligante y
+        dónde ocurre la transferencia de carga entre anillos. Para donadores con
+        $\xi>R_1$ las conclusiones de círculo y elipse son equivalentes. El paso
+        $\tau=3\to4$ es despreciable y el $2\to3$ es de pocos meV.
+\end{enumerate}
+
+\end{document}

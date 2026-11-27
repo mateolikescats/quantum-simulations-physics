@@ -1,0 +1,219 @@
+% ============================================================
+\section{Separación $\xi=2.5\nm$}
+% ============================================================
+
+Donadores en $x=\pm1.25\nm$, $\Vdd=44.65\meV$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{pot_xi2.5.png}
+  \caption{Potencial para $\xi=2.5\nm$ y $a=6\nm$. Arriba: confinamiento (barrera central, anillo 1, barrera, anillo 2) y donadores. Abajo: confinamiento sobre la diagonal, donde el borde central se aleja al subir $r$, y potencial total sobre el eje $x$.}
+  \label{fig:pot2.5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r2_xi2.5.png}\caption{$r=2$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r3_xi2.5.png}\caption{$r=3$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r4_xi2.5.png}\caption{$r=4$}
+  \end{subfigure}
+  \caption{Espectro vs.\ radio interno para $\xi=2.5\nm$ (graficador HTML, eje $y$ fijo de $-50$ a $200\meV$).}
+  \label{fig:spec2.5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{low_xi2.5.png}
+  \caption{$E_1$ a $E_4$ para $\xi=2.5\nm$, un panel por estado y un color por exponente.}
+  \label{fig:low2.5}
+\end{figure}
+
+\tablametricas{2 & -16.41 & 46.46 & 23.4 & 4.7 & 69 & 76.82 & 9.9 \\
+3 & -16.38 & 49.99 & 24.3 & 4.4 & 68 & 76.81 & 8.6 \\
+4 & -16.37 & 51.51 & 24.6 & 4.3 & 69 & 76.81 & 8.1 \\}
+
+\paragraph{Lectura.}
+Con $a=0.1\nm$, $E_1\approx-16.4\meV$ para todo $r$. Al subir $r$ la rampa es más empinada ($E_1(a{=}3\nm)=46.5, 50.0, 51.5\meV$) y el codo se adelanta ($a^\ast=4.7, 4.4, 4.3\nm$), con casi la misma área de barrera ($A(a^\ast)\approx69, 68, 69\nm^2$). En la meseta, $E_1=76.82\meV$ y $E_2-E_1\approx1.45\meV$ para todo $r$.
+
+\clearpage
+
+% ============================================================
+\section{Separación $\xi=5\nm$}
+% ============================================================
+
+Donadores en $x=\pm2.5\nm$, $\Vdd=22.32\meV$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{pot_xi5.png}
+  \caption{Potencial para $\xi=5\nm$ y $a=6\nm$. Arriba: confinamiento (barrera central, anillo 1, barrera, anillo 2) y donadores. Abajo: confinamiento sobre la diagonal, donde el borde central se aleja al subir $r$, y potencial total sobre el eje $x$.}
+  \label{fig:pot5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r2_xi5.png}\caption{$r=2$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r3_xi5.png}\caption{$r=3$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r4_xi5.png}\caption{$r=4$}
+  \end{subfigure}
+  \caption{Espectro vs.\ radio interno para $\xi=5\nm$ (graficador HTML, eje $y$ fijo de $-50$ a $200\meV$).}
+  \label{fig:spec5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{low_xi5.png}
+  \caption{$E_1$ a $E_4$ para $\xi=5\nm$, un panel por estado y un color por exponente.}
+  \label{fig:low5}
+\end{figure}
+
+\tablametricas{2 & -26.11 & 22.12 & 19.7 & 4.7 & 69 & 54.45 & 9.9 \\
+3 & -26.09 & 25.62 & 21.0 & 4.5 & 72 & 54.45 & 8.6 \\
+4 & -26.09 & 27.13 & 21.5 & 4.4 & 72 & 54.45 & 8.1 \\}
+
+\paragraph{Lectura.}
+Con $a=0.1\nm$, $E_1\approx-26.1\meV$ para todo $r$. Al subir $r$ la rampa es más empinada ($E_1(a{=}3\nm)=22.1, 25.6, 27.1\meV$) y el codo se adelanta ($a^\ast=4.7, 4.5, 4.4\nm$), con casi la misma área de barrera ($A(a^\ast)\approx69, 72, 72\nm^2$). En la meseta, $E_1=54.45\meV$ y $E_2-E_1\approx1.40\meV$ para todo $r$.
+
+\paragraph{Densidad del estado base ($r=2$).} El electrón pasa de los donadores ($a\le4.3\nm$) al anillo 2 ($a\ge5.1\nm$), con un estado repartido cerca del codo.
+
+\begin{figure}[H]
+  \centering
+  \dens{dens_r2_xi5_a1.png}{$a=1\nm$}
+  \dens{dens_r2_xi5_a4p3.png}{$a=4.3\nm$}
+  \dens{dens_r2_xi5_a4p7.png}{$a=4.7\nm$}
+  \dens{dens_r2_xi5_a5p1.png}{$a=5.1\nm$}
+  \caption{$|\psi_1|^2$ para $r=2$, $\xi=5\nm$.}
+  \label{fig:dens5}
+\end{figure}
+
+\clearpage
+
+% ============================================================
+\section{Separación $\xi=7.5\nm$}
+% ============================================================
+
+Donadores en $x=\pm3.75\nm$, $\Vdd=14.88\meV$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{pot_xi7.5.png}
+  \caption{Potencial para $\xi=7.5\nm$ y $a=6\nm$. Arriba: confinamiento (barrera central, anillo 1, barrera, anillo 2) y donadores. Abajo: confinamiento sobre la diagonal, donde el borde central se aleja al subir $r$, y potencial total sobre el eje $x$.}
+  \label{fig:pot7.5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r2_xi7.5.png}\caption{$r=2$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r3_xi7.5.png}\caption{$r=3$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r4_xi7.5.png}\caption{$r=4$}
+  \end{subfigure}
+  \caption{Espectro vs.\ radio interno para $\xi=7.5\nm$ (graficador HTML, eje $y$ fijo de $-50$ a $200\meV$).}
+  \label{fig:spec7.5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{low_xi7.5.png}
+  \caption{$E_1$ a $E_4$ para $\xi=7.5\nm$, un panel por estado y un color por exponente.}
+  \label{fig:low7.5}
+\end{figure}
+
+\tablametricas{2 & -24.22 & 10.57 & 14.3 & 4.9 & 75 & 46.94 & 9.9 \\
+3 & -24.21 & 13.71 & 15.6 & 4.6 & 75 & 46.93 & 8.6 \\
+4 & -24.21 & 15.09 & 16.1 & 4.5 & 75 & 46.93 & 8.1 \\}
+
+\paragraph{Lectura.}
+Con $a=0.1\nm$, $E_1\approx-24.2\meV$ para todo $r$. Al subir $r$ la rampa es más empinada ($E_1(a{=}3\nm)=10.6, 13.7, 15.1\meV$) y el codo se adelanta ($a^\ast=4.9, 4.6, 4.5\nm$), con casi la misma área de barrera ($A(a^\ast)\approx75, 75, 75\nm^2$). En la meseta, $E_1=46.94\meV$ y $E_2-E_1\approx1.31\meV$ para todo $r$.
+
+\clearpage
+
+% ============================================================
+\section{Separación $\xi=10\nm$}
+% ============================================================
+
+Donadores en $x=\pm5\nm$, $\Vdd=11.16\meV$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{pot_xi10.png}
+  \caption{Potencial para $\xi=10\nm$ y $a=6\nm$. Arriba: confinamiento (barrera central, anillo 1, barrera, anillo 2) y donadores. Abajo: confinamiento sobre la diagonal, donde el borde central se aleja al subir $r$, y potencial total sobre el eje $x$.}
+  \label{fig:pot10}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r2_xi10.png}\caption{$r=2$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r3_xi10.png}\caption{$r=3$}
+  \end{subfigure}
+  \begin{subfigure}{0.82\textwidth}\centering
+    \includegraphics[width=\linewidth]{plotter_png/spec_r4_xi10.png}\caption{$r=4$}
+  \end{subfigure}
+  \caption{Espectro vs.\ radio interno para $\xi=10\nm$ (graficador HTML, eje $y$ fijo de $-50$ a $200\meV$).}
+  \label{fig:spec10}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{low_xi10.png}
+  \caption{$E_1$ a $E_4$ para $\xi=10\nm$, un panel por estado y un color por exponente.}
+  \label{fig:low10}
+\end{figure}
+
+\tablametricas{2 & -20.29 & 4.70 & 10.2 & 5.1 & 82 & 43.11 & 9.9 \\
+3 & -20.28 & 7.10 & 11.2 & 4.9 & 85 & 43.10 & 8.6 \\
+4 & -20.28 & 8.18 & 11.6 & 4.8 & 85 & 43.10 & 8.1 \\}
+
+\paragraph{Lectura.}
+Con $a=0.1\nm$, $E_1\approx-20.3\meV$ para todo $r$. Al subir $r$ la rampa es más empinada ($E_1(a{=}3\nm)=4.7, 7.1, 8.2\meV$) y el codo se adelanta ($a^\ast=5.1, 4.9, 4.8\nm$), con casi la misma área de barrera ($A(a^\ast)\approx82, 85, 85\nm^2$). En la meseta, $E_1=43.11\meV$ y $E_2-E_1\approx1.19\meV$ para todo $r$.
+
+\clearpage
+
+% ============================================================
+\section{Comparación entre separaciones}
+% ============================================================
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{ground_all.png}
+  \caption{Estado base $E_1$ vs.\ $a$ para las cuatro separaciones y los tres exponentes.}
+  \label{fig:ground}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{split_all.png}
+  \caption{Desdoblamiento $E_2-E_1$ (escala logarítmica). La caída marca el codo $a^\ast$; la meseta final $\approx1.2$--$1.45\meV$ es el primer estado rotacional del anillo 2.}
+  \label{fig:split}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$r=2$} & \multicolumn{2}{c}{$r=3$} & \multicolumn{2}{c}{$r=4$} \\
+$\xi$ (nm) & $a^\ast$ (nm) & $A(a^\ast)$ (nm$^2$) & $a^\ast$ (nm) & $A(a^\ast)$ (nm$^2$) & $a^\ast$ (nm) & $A(a^\ast)$ (nm$^2$) \\
+\midrule
+2.5 & 4.7 & 69 & 4.4 & 68 & 4.3 & 69 \\
+5 & 4.7 & 69 & 4.5 & 72 & 4.4 & 72 \\
+7.5 & 4.9 & 75 & 4.6 & 75 & 4.5 & 75 \\
+10 & 5.1 & 82 & 4.9 & 85 & 4.8 & 85 \\
+\bottomrule
+\end{tabular}
+\end{center}

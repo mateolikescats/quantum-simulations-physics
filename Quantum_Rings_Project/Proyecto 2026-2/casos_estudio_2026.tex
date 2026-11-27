@@ -1,0 +1,489 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Paquetes ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+% --- Colores ---
+\definecolor{barrera}{RGB}{200,200,200}
+\definecolor{donor}{RGB}{200,40,40}
+\definecolor{posA}{RGB}{31,119,180}
+\definecolor{posB}{RGB}{44,160,44}
+\definecolor{posC}{RGB}{255,127,14}
+\definecolor{posD}{RGB}{214,39,40}
+\definecolor{posE}{RGB}{148,103,189}
+
+% --- Notación ---
+\newcommand{\nm}{\,\text{nm}}
+\newcommand{\Dd}{D_2}
+
+% --- Cajas ---
+\newtcolorbox{resumen}[1]{colback=blue!3,colframe=blue!50!black,
+  fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{nota}{colback=orange!5,colframe=orange!70!black,
+  fonttitle=\bfseries,title=Nota,boxrule=0.6pt,arc=2pt}
+
+% Ejes vacíos para indicar las gráficas que se deben obtener
+% #1: título, #2: variable del eje horizontal
+% (\grafp es una versión más pequeña para la tabla del caso 3)
+\newcommand{\graf}[2]{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[-{Stealth[length=4pt]}] (0,0) -- (3.0,0) node[below left,font=\small] {#2};
+  \draw[-{Stealth[length=4pt]}] (0,0) -- (0,2.0) node[above,font=\small] {$E$};
+  \node[font=\scriptsize,align=center] at (1.6,1.45) {#1};
+\end{tikzpicture}}
+\newcommand{\grafp}[2]{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[-{Stealth[length=3pt]}] (0,0) -- (2.4,0) node[below left,font=\scriptsize] {#2};
+  \draw[-{Stealth[length=3pt]}] (0,0) -- (0,1.6) node[above,font=\scriptsize] {$E$};
+  \node[font=\tiny,align=center] at (1.3,1.15) {#1};
+\end{tikzpicture}}
+
+\title{\textbf{Casos de estudio}\\[4pt]
+\large Complejo molecular $\Dd$ en anillos concéntricos\\ con cráter central superelíptico}
+\author{Mateo Quiceno}
+\date{Septiembre 2026}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\section{Sistema}
+% ============================================================
+
+Dos donadores (protones) $D_1$ y $D_2$ dentro de una estructura 2D formada,
+desde el centro hacia afuera, por cinco regiones de potencial:
+
+\begin{center}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+Región & Descripción & Límites & Potencial \\
+\midrule
+I   & Cráter central (superelipse)  & dentro de $(x/a)^\tau+(y/b)^\tau=1$ & $V_0$ \\
+II  & Anillo 1                      & del cráter a $R_1$                 & $0$   \\
+III & Barrera entre anillos         & $R_1 < r < R_2$                    & $V_0$ \\
+IV  & Anillo 2                      & $R_2 < r < R_3$                    & $0$   \\
+V   & Exterior                      & $r > R_3$                          & $V_0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent El borde del cráter es la superelipse
+\begin{equation}
+  \left|\frac{x}{a}\right|^{\tau} + \left|\frac{y}{b}\right|^{\tau} = 1 ,
+  \label{eq:superelipse}
+\end{equation}
+donde $a$ es el semieje en $x$, $b$ el semieje en $y$ y $\tau$ el exponente
+($\tau=2$: elipse/círculo; $\tau=3,4$: forma cada vez más rectangular).
+En COMSOL $\tau$ corresponde al parámetro $n$.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.42\textwidth}
+\centering
+\begin{tikzpicture}[x=0.11cm,y=0.11cm]
+  \fill[barrera] (-30,-30) rectangle (30,30);
+  \fill[white] (0,0) circle (24);
+  \fill[barrera] (0,0) circle (16);
+  \fill[white] (0,0) circle (10);
+  \fill[barrera] (0,0) circle (5);
+  \draw[->,gray] (-30,0) -- (31,0) node[right,black] {$x$};
+  \draw[->,gray] (0,-30) -- (0,31) node[above,black] {$y$};
+  \draw[|-|] (0,-2) -- node[below,font=\scriptsize]{$a$} (5,-2);
+  \draw[-{Stealth[length=3pt]}] (0,0) -- (45:10) node[pos=0.75,above left=-2pt,font=\scriptsize] {$R_1$};
+  \draw[-{Stealth[length=3pt]}] (0,0) -- (135:16) node[pos=0.8,above right=-2pt,font=\scriptsize] {$R_2$};
+  \draw[-{Stealth[length=3pt]}] (0,0) -- (210:24) node[pos=0.85,above=1pt,font=\scriptsize] {$R_3$};
+  \node[font=\scriptsize] at (0,0) [above right=-1pt] {I};
+  \node[font=\scriptsize] at (-7.5,-4.5) {II};
+  \node[font=\scriptsize] at (-13,-6) {III};
+  \node[font=\scriptsize] at (-20,-9) {IV};
+  \node[font=\scriptsize] at (-26,-26) {V};
+\end{tikzpicture}
+\caption{Vista superior ($a=b$, $\tau=2$). Gris: $V_0$; blanco: $V=0$.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.54\textwidth}
+\centering
+\begin{tikzpicture}[x=0.17cm,y=1cm]
+  \draw[->] (0,0) -- (42,0) node[right] {$r$};
+  \draw[->] (0,0) -- (0,2.2) node[above] {$V$};
+  \draw[very thick,blue!60!black]
+     (0,1.5) -- (5,1.5) -- (5,0) -- (10,0) -- (10,1.5) -- (16,1.5)
+     -- (16,0) -- (24,0) -- (24,1.5) -- (40,1.5);
+  \node[left] at (0,1.5) {$V_0$};
+  \foreach \r/\l in {5/a,10/R_1,16/R_2,24/R_3,40/L}
+     \draw (\r,0.05) -- (\r,-0.05) node[below,font=\scriptsize] {$\l$};
+  \foreach \c/\l in {2.5/I,7.5/II,13/III,20/IV,32/V}
+     \node[font=\scriptsize] at (\c,1.85) {\l};
+\end{tikzpicture}
+\caption{Perfil radial del potencial a lo largo del eje $x$.}
+\end{subfigure}
+\caption{Geometría y potencial de confinamiento.}
+\label{fig:sistema}
+\end{figure}
+
+\subsection*{Parámetros geométricos}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Parámetro & Expresión & Valor \\
+\midrule
+Radio exterior del anillo 1 & $R_1$ & $10\nm$ \\
+Radio interior del anillo 2 & $R_2$ & $16\nm$ \\
+Radio exterior del anillo 2 & $R_3$ & $24\nm$ \\
+Semiancho del dominio       & $L$   & $40\nm$ \\
+\midrule
+Cráter simétrico   & $a=b=\tfrac{1}{2}R_1$ & $a=b=5\nm$ \\
+Cráter asimétrico  & $a=\tfrac{3}{4}R_1,\; b=\tfrac{3}{8}R_1$ & $a=7.5\nm,\; b=3.75\nm$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Posición de los donadores}
+
+En general $D_1=(x_1,y_1)$ y $D_2=(x_2,y_2)$. Se usan tres magnitudes:
+\begin{itemize}
+  \item $\xi_1,\ \xi_2$: distancia de cada donador al origen.
+  \item $d = |D_2 - D_1|$: separación entre donadores.
+  \item $\theta$: ángulo entre los donadores visto desde el origen (solo caso 3).
+\end{itemize}
+
+% ============================================================
+\section{Resumen de los casos}
+% ============================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}c >{\raggedright}p{3.6cm} >{\raggedright}p{3.4cm} c c@{}}
+\toprule
+Caso & Configuración de los donadores & Cráter & $\tau$ & Variable barrida \tabularnewline
+\midrule
+1 & Simétricos sobre el eje $x$: $\xi_1=\xi_2=d/2$
+  & $a=b=\tfrac12R_1$ & $2,3,4$ & $d$ \tabularnewline
+2 & Simétricos sobre el eje $x$: $\xi_1=\xi_2=d/2$
+  & $a=\tfrac34R_1,\ b=\tfrac38R_1$ & $2,3,4$ & $d$ \tabularnewline
+3 & A la misma distancia $\xi$ del origen, formando un ángulo $\theta$
+  & ambos (ver tabla \ref{tab:caso3}) & $2,3$ & $\theta$ \tabularnewline
+4 & Al mismo lado del origen sobre el eje $x$; $\xi_1$ fijo
+  & ambos (ver tabla \ref{tab:caso4}) & -- & $\xi_2$ \tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Las gráficas son los cinco estados más bajos $E_1,\dots,E_5$ en función
+de la variable barrida, y $|\psi|^2$ en los puntos más importantes de la curva
+(mínimos, cruces y cambios de región).
+
+% ============================================================
+\section{Casos 1 y 2: efecto de la separación con donadores simétricos}
+% ============================================================
+
+\begin{resumen}{Casos 1 y 2 en una línea}
+Los donadores están en $D_1=(-d/2,\,0)$ y $D_2=(+d/2,\,0)$. Se barre $d$
+y se repite para $\tau=2,3,4$. El caso 1 usa el cráter simétrico y el caso 2
+el cráter asimétrico.
+\end{resumen}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.09cm,y=0.09cm]
+  \begin{scope}
+    \fill[barrera] (0,0) circle (5);
+    \draw (0,0) circle (10) (0,0) circle (16) (0,0) circle (24);
+    \draw[->,gray] (-27,0) -- (28,0) node[right,black,font=\scriptsize] {$x$};
+    \fill[donor] (-14,0) circle (0.9) node[above=1pt,font=\scriptsize] {$D_1$};
+    \fill[donor] (14,0) circle (0.9) node[above=1pt,font=\scriptsize] {$D_2$};
+    \draw[<->] (-14,-4) -- node[below,font=\scriptsize] {$d$} (14,-4);
+    \node[font=\small] at (0,-30) {Caso 1: $a=b$};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \fill[barrera] (-7.5,-3.75) rectangle (7.5,3.75);
+    \draw (0,0) circle (10) (0,0) circle (16) (0,0) circle (24);
+    \draw[->,gray] (-27,0) -- (28,0) node[right,black,font=\scriptsize] {$x$};
+    \fill[donor] (-14,0) circle (0.9) node[above=1pt,font=\scriptsize] {$D_1$};
+    \fill[donor] (14,0) circle (0.9) node[above=1pt,font=\scriptsize] {$D_2$};
+    \draw[<->] (-14,-6) -- node[below,font=\scriptsize] {$d$} (14,-6);
+    \node[font=\small] at (0,-30) {Caso 2: $a\neq b$ (dibujado con $\tau$ grande)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Configuración de los casos 1 y 2.}
+\end{figure}
+
+\paragraph{Hitos de la curva $E(d)$.} Como cada donador está en $\xi=d/2$,
+cruza los bordes de las regiones cuando
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Evento & Caso 1 & Caso 2 \\
+\midrule
+Sale del cráter ($\xi=a$)          & $d=10\nm$ & $d=15\nm$ \\
+Entra a la barrera ($\xi=R_1$)     & \multicolumn{2}{c}{$d=20\nm$} \\
+Entra al anillo 2 ($\xi=R_2$)      & \multicolumn{2}{c}{$d=32\nm$} \\
+Centro del anillo 2 ($\xi=\tfrac{R_2+R_3}{2}$) & \multicolumn{2}{c}{$d=40\nm$} \\
+Sale al exterior ($\xi=R_3$)       & \multicolumn{2}{c}{$d=48\nm$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}r ccc@{}}
+ & $\tau=2$ & $\tau=3$ & $\tau=4$ \\[2pt]
+Caso 1.1 &
+\graf{$a=b=\tfrac12R_1$}{$d$} & \graf{$a=b=\tfrac12R_1$}{$d$} & \graf{$a=b=\tfrac12R_1$}{$d$} \\
+Caso 2 (1.2) &
+\graf{$a=\tfrac34R_1,\ b=\tfrac38R_1$}{$d$} & \graf{$a=\tfrac34R_1,\ b=\tfrac38R_1$}{$d$} & \graf{$a=\tfrac34R_1,\ b=\tfrac38R_1$}{$d$} \\
+\end{tabular}
+\end{center}
+
+% ============================================================
+\section{Caso 3: donadores formando un ángulo $\theta$}
+% ============================================================
+
+\begin{resumen}{Caso 3 en una línea}
+Ambos donadores están a la \textbf{misma distancia} $\xi$ del origen
+($\xi_1=\xi_2=\xi$) y se \textbf{abren en ángulo}: se barre $\theta$ con $\xi$
+fijo. Se repite para cinco valores de $\xi$ (uno por región, incluido el
+centro del anillo 2) y para tres formas del cráter, usando \textbf{las mismas
+circunferencias} en las tres.
+\end{resumen}
+
+\subsection{Geometría}
+
+Los donadores se colocan simétricos respecto al eje $x$, cada uno a $\theta/2$
+del eje:
+\begin{equation}
+  D_1 = \xi\left(\cos\tfrac{\theta}{2},\ \sin\tfrac{\theta}{2}\right), \qquad
+  D_2 = \xi\left(\cos\tfrac{\theta}{2},\ -\sin\tfrac{\theta}{2}\right).
+  \label{eq:caso3}
+\end{equation}
+La separación entre ellos depende del ángulo:
+\begin{equation}
+  d(\theta) = 2\,\xi\,\sin\frac{\theta}{2}.
+  \label{eq:dtheta}
+\end{equation}
+Con $\theta=\pi$ los donadores quedan en $(0,\pm\xi)$, sobre el eje $y$: es la
+configuración simétrica de los casos 1 y 2 con $d=2\xi$, pero girada
+$90^\circ$. Con $a=b$ coincide con el punto $d=2\xi$ del caso 1 (sirve como
+verificación). Con $a\neq b$ no coincide con el caso 2, porque el cráter es más
+estrecho en $y$. Por simetría, $E(\theta)=E(2\pi-\theta)$, así que basta
+barrer $\theta\in(0,\pi]$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.13cm,y=0.13cm]
+  \fill[barrera] (-38,-38) rectangle (38,38);
+  \fill[white] (0,0) circle (24);
+  \fill[barrera] (0,0) circle (16);
+  \fill[white] (0,0) circle (10);
+  \fill[barrera] (0,0) circle (5);
+  \draw[->,gray] (-38,0) -- (40,0) node[right,black] {$x$};
+  \draw[->,gray] (0,-38) -- (0,40) node[above,black] {$y$};
+  % circunferencias de las cinco posiciones
+  \draw[posA,dashed,thick] (0,0) circle (1.5);
+  \draw[posB,dashed,thick] (0,0) circle (7.5);
+  \draw[posC,dashed,thick] (0,0) circle (13);
+  \draw[posD,dashed,thick] (0,0) circle (20);
+  \draw[posE,dashed,thick] (0,0) circle (36);
+  % donadores en P_E
+  \coordinate (A) at (35:36);
+  \coordinate (B) at (-35:36);
+  \draw[thick] (0,0) -- (A) (0,0) -- (B);
+  \draw[densely dotted] (A) -- node[right,font=\small] {$d(\theta)$} (B);
+  \fill[donor] (A) circle (0.9) node[above right,font=\small] {$D_1$};
+  \fill[donor] (B) circle (0.9) node[below right,font=\small] {$D_2$};
+  \draw[->] (0:8) arc (0:35:8);
+  \draw[->] (0:8) arc (0:-35:8);
+  \node[font=\small,fill=white,inner sep=1pt] at (25:19) {$\theta/2$};
+  \node[font=\small,fill=white,inner sep=1pt] at (-25:19) {$\theta/2$};
+  \node[font=\small,fill=white,inner sep=1pt] at (60:24) {$\xi$};
+  % leyenda
+  \node[anchor=west,font=\scriptsize,align=left] at (42,10)
+    {\textcolor{posA}{-\,-} $P_A$: cráter\\
+     \textcolor{posB}{-\,-} $P_B$: centro anillo 1\\
+     \textcolor{posC}{-\,-} $P_C$: centro barrera\\
+     \textcolor{posD}{-\,-} $P_D$: centro anillo 2\\
+     \textcolor{posE}{-\,-} $P_E$: exterior};
+\end{tikzpicture}
+\caption{Caso 3. Los donadores se mueven sobre una circunferencia de radio
+$\xi$ (líneas a trazos) abriendo el ángulo $\theta$. Se dibuja el ejemplo
+$\xi=P_E$. Las cinco circunferencias son las mismas para todas las formas del
+cráter.}
+\label{fig:caso3}
+\end{figure}
+
+\subsection{Las cinco distancias $\xi$}
+
+Cada valor de $\xi$ pone a los donadores en una región diferente del
+potencial. Se usaron \textbf{las mismas circunferencias para todas las
+formas del cráter superelíptico} (círculo, elipse $\tau=2$ y superelipse
+$\tau=3$), de modo que las curvas de un mismo $\xi$ se pueden comparar
+directamente y la única diferencia es la forma del cráter.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c l c c c@{}}
+\toprule
+ & Región & Referencia & $\xi$ (todas las formas) & $d_{\max}=2\xi$ \\
+\midrule
+\textcolor{posA}{$P_A$} & I: dentro del cráter      & $\xi<b$                  & $1.5\nm$  & $3\nm$ \\
+\textcolor{posB}{$P_B$} & II: centro del anillo 1   & $\tfrac{a+R_1}{2}$       & $7.5\nm$  & $15\nm$ \\
+\textcolor{posC}{$P_C$} & III: centro de la barrera & $\tfrac{R_1+R_2}{2}$     & $13\nm$   & $26\nm$ \\
+\textcolor{posD}{$P_D$} & IV: centro del anillo 2   & $\tfrac{R_2+R_3}{2}$     & $20\nm$   & $40\nm$ \\
+\textcolor{posE}{$P_E$} & V: exterior               & $\tfrac{3}{2}R_3$        & $36\nm$   & $72\nm$ \\
+\midrule
+\multicolumn{2}{@{}l}{Solo cráter circular: bordes del anillo 2} & $R_2,\ R_3$ & $16,\ 24\nm$ & $32,\ 48\nm$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent La referencia de $P_B$ usa $a=5\nm$ (cráter circular); se mantuvo el
+mismo $\xi=7.5\nm$ para las otras formas. Con el cráter circular se añadieron
+además los dos bordes del anillo 2, así que en ese anillo hay tres
+circunferencias: $R_2$, su centro y $R_3$.
+
+\subsection{Subcasos}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c l c c l@{}}
+\toprule
+Subcaso & Cráter & $a,\ b$ & $\tau$ & Gráficas \\
+\midrule
+3.1 & Circular         & $a=b=\tfrac12R_1$                    & 2 & $E(\theta)$ en $P_A,\dots,P_E$ (y en $R_2$, $R_3$) \\
+3.2 & Elíptico         & $a=\tfrac34R_1,\ b=\tfrac38R_1$      & 2 & $E(\theta)$ en $P_A,\dots,P_E$ \\
+3.3 & Superelíptico    & $a=\tfrac34R_1,\ b=\tfrac38R_1$      & 3 & $E(\theta)$ en $P_A,\dots,P_E$ \\
+\bottomrule
+\end{tabular}
+\caption{Subcasos del caso 3: $3\times5=15$ barridos en $\theta$, más los dos
+bordes del anillo 2 con el cráter circular.}
+\label{tab:caso3}
+\end{table}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}r ccccc@{}}
+ & \textcolor{posA}{$P_A=1.5\nm$} & \textcolor{posB}{$P_B=7.5\nm$}
+ & \textcolor{posC}{$P_C=13\nm$} & \textcolor{posD}{$P_D=20\nm$}
+ & \textcolor{posE}{$P_E=36\nm$} \\[2pt]
+3.1 & \grafp{círculo\\$\tau=2$}{$\theta$} & \grafp{círculo\\$\tau=2$}{$\theta$}
+    & \grafp{círculo\\$\tau=2$}{$\theta$} & \grafp{círculo\\$\tau=2$}{$\theta$}
+    & \grafp{círculo\\$\tau=2$}{$\theta$} \\
+3.2 & \grafp{elipse\\$\tau=2$}{$\theta$} & \grafp{elipse\\$\tau=2$}{$\theta$}
+    & \grafp{elipse\\$\tau=2$}{$\theta$} & \grafp{elipse\\$\tau=2$}{$\theta$}
+    & \grafp{elipse\\$\tau=2$}{$\theta$} \\
+3.3 & \grafp{$a\neq b$\\$\tau=3$}{$\theta$} & \grafp{$a\neq b$\\$\tau=3$}{$\theta$}
+    & \grafp{$a\neq b$\\$\tau=3$}{$\theta$} & \grafp{$a\neq b$\\$\tau=3$}{$\theta$}
+    & \grafp{$a\neq b$\\$\tau=3$}{$\theta$} \\
+\end{tabular}
+\end{center}
+
+\subsection{Implementación en COMSOL}
+
+Con los parámetros \texttt{xi} y \texttt{theta} (barrido paramétrico en
+\texttt{theta}):
+\begin{center}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\texttt{x\_imp1} & \texttt{xi*cos(theta/2)} \\
+\texttt{y\_imp1} & \texttt{xi*sin(theta/2)} \\
+\texttt{x\_imp2} & \texttt{xi*cos(theta/2)} \\
+\texttt{y\_imp2} & \texttt{-xi*sin(theta/2)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{nota}
+\begin{itemize}
+  \item En $\theta=0$ los dos donadores coinciden ($d=0$) y el potencial
+        regularizado diverge. Conviene empezar en un $\theta_{\min}$ pequeño.
+  \item Para $P_A$ la separación máxima es solo $d=2\xi=3\nm$, menor
+        que el rango barrido en los casos 1 y 2. Esa curva describe donadores
+        muy cercanos.
+  \item Para $a\neq b$ el borde del cráter no está a la misma distancia en
+        todas las direcciones: al abrir $\theta$, el donador en $P_B$ queda más
+        lejos del cráter (que es más estrecho en $y$) aunque $\xi$ sea fijo.
+        Esto es parte del efecto que se quiere ver.
+\end{itemize}
+\end{nota}
+
+% ============================================================
+\section{Caso 4: donadores al mismo lado del origen}
+% ============================================================
+
+\begin{resumen}{Caso 4 en una línea}
+Ambos donadores sobre el semieje $x>0$: $D_1=(\xi_1,0)$ queda
+\textbf{fijo} y $D_2=(\xi_2,0)$ se \textbf{aleja} desde un $\xi_2$ inicial hasta
+$\tfrac54R_3$. La separación es $d=\xi_2-\xi_1$.
+\end{resumen}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.38cm,y=1cm]
+  \fill[barrera] (0,-0.3) rectangle (5,0.3);
+  \fill[barrera] (10,-0.3) rectangle (16,0.3);
+  \fill[barrera] (24,-0.3) rectangle (32,0.3);
+  \draw[->] (0,0) -- (33,0) node[right] {$x$};
+  \foreach \r/\l in {0/0,5/a,10/R_1,16/R_2,24/R_3,30/\frac54R_3}
+     \draw (\r,0.3) -- (\r,-0.3) node[below,font=\scriptsize] {$\l$};
+  \fill[donor] (7.5,0) circle (0.15) node[above=4pt,font=\small] {$D_1$ fijo};
+  \fill[donor] (10,0) circle (0.15);
+  \draw[-{Stealth},thick,donor] (10,0.55) -- node[above,font=\small] {$D_2$ se mueve} (30,0.55);
+\end{tikzpicture}
+\caption{Caso 4 (ejemplo 4.2): $D_1$ fijo en el centro del anillo 1 y $D_2$
+barrido desde $R_1$ hasta $\tfrac54R_3$. Gris: regiones con $V_0$ (cráter con $a=b$).}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}c l c c c c@{}}
+\toprule
+Subcaso & Cráter & $D_1$ fijo en $\xi_1$ & Barrido de $\xi_2$ & $\xi_2$ (nm) & $d$ (nm) \\
+\midrule
+4.1 & $a=b=\tfrac12R_1$ & $0$ (centro del cráter)
+    & $\tfrac{R_1}{2}\le\xi_2\le\tfrac54R_3$ & $5\to30$ & $5\to30$ \\
+4.2 & $a=b=\tfrac12R_1$ & $\tfrac34R_1=\tfrac{a+R_1}{2}$ (centro anillo 1)
+    & $R_1\le\xi_2\le\tfrac54R_3$ & $10\to30$ & $2.5\to22.5$ \\
+\midrule
+4.3 & $a=\tfrac34R_1,\ b=\tfrac38R_1$ & $0$ (centro del cráter)
+    & $\tfrac{R_1}{2}\le\xi_2\le\tfrac54R_3$ & $5\to30$ & $5\to30$ \\
+4.4 & $a=\tfrac34R_1,\ b=\tfrac38R_1$ & $\tfrac78R_1=\tfrac{a+R_1}{2}$ (centro anillo 1)
+    & $\tfrac{R_1+R_2}{2}\le\xi_2\le\tfrac54R_3$ & $13\to30$ & $4.25\to21.25$ \\
+\bottomrule
+\end{tabular}
+\caption{Subcasos del caso 4. Gráficas: $E$ en función de $\xi_2$ (o de $d$).}
+\label{tab:caso4}
+\end{table}
+
+\noindent Los subcasos forman dos parejas: 4.1/4.3 (un donador en el centro)
+y 4.2/4.4 (un donador en el centro del anillo 1); dentro de cada pareja solo
+cambia la forma del cráter.
+
+\paragraph{Hitos de la curva $E(\xi_2)$.} $D_2$ entra a la barrera en
+$\xi_2=R_1=10\nm$, al anillo 2 en $\xi_2=R_2=16\nm$ y al exterior en
+$\xi_2=R_3=24\nm$. En 4.3 el donador $D_2$ empieza dentro del cráter
+($R_1/2=5\nm<a=7.5\nm$) y sale de él en $\xi_2=7.5\nm$.
+
+\begin{center}
+\graf{4.1}{$\xi_2$}\quad\graf{4.2}{$\xi_2$}\quad
+\graf{4.3}{$\xi_2$}\quad\graf{4.4}{$\xi_2$}
+\end{center}
+
+\end{document}

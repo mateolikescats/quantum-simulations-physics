@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Paquetes ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\graphicspath{{figs/}}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[sub]{font=footnotesize}
+
+% --- Notación ---
+\newcommand{\nm}{\,\text{nm}}
+\newcommand{\meV}{\,\text{meV}}
+\newcommand{\Vdd}{V_{DD}}
+
+% --- Cajas ---
+\newtcolorbox{nota}[1][Nota]{colback=orange!5,colframe=orange!70!black,
+  fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{resumen}[1]{colback=blue!3,colframe=blue!50!black,
+  fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+
+\title{\textbf{Observaciones sobre la simulación}\\[4pt]
+\large Notas internas para el documento de resultados\\
+(no forma parte de la entrega)}
+\author{Mateo Quiceno}
+\date{Octubre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{resumen}{Qué hay en este documento}
+Puntos a revisar en COMSOL antes de usar los valores numéricos del documento
+de resultados. En la sección~\ref{sec:afecta} se indica qué figuras y frases
+de \texttt{resultados\_casos\_2026.pdf} dependen de cada punto, porque allí se
+dejaron sin advertencias.
+\end{resumen}
+
+% ============================================================
+\section{Problemas en las curvas de energía}
+% ============================================================
+
+\begin{nota}[Revisar antes de usar los valores numéricos]
+\begin{enumerate}\setlength\itemsep{3pt}
+  \item \textbf{Caso 1, $\tau=2$: $\Vdd$ sumada dos veces.} La curva está
+        desplazada hacia arriba exactamente en $\Vdd(d)$ respecto a
+        $\tau=3,4$, al caso 2 y al caso 3 ($\phi=90^\circ$):
+        $35.5$ frente a $34.9\meV$ en $d=3.2\nm$, $3.0$ frente a $2.8\meV$ en
+        $d=40\nm$ y $1.6$ frente a $1.9\meV$ en $d=60\nm$. Lo más probable es que el
+        nodo ``Potencial entre donadores'' estuviera activo en la física
+        y que además se sumara \texttt{v\_nn} en la evaluación. Como es una
+        constante, las densidades no cambian. Basta restar $\Vdd(d)$ o
+        recalcular con ese nodo desactivado.
+  \item \textbf{Caso 3, círculo $R=1.5\nm$: falta $\Vdd$.} La curva es plana,
+        aunque $\Vdd$ varía $\sim75\meV$ en el barrido. En $\phi=90^\circ$ da
+        $32\meV$, mientras que el caso 1 ($\tau=3$, $d=3\nm$) da $67\meV$. La diferencia
+        es $\approx\Vdd(3\nm)=37\meV$. Hay que reexportar con \texttt{schr.Ei+v\_nn}.
+  \item \textbf{Saltos verticales de $E_1$ en el caso 3} (círculo $R=20$,
+        $\phi\approx4.3^\circ$; elipse y superelipse $R=7.5$, $\phi\approx11$--$12^\circ$, y
+        $R=20$, $\phi\approx5.7^\circ$). El solver busca 5 autovalores alrededor
+        de $\approx0\,$eV. Con donadores muy cercanos, el estado ligante tiene un
+        autovalor electrónico muy negativo y queda fuera de la búsqueda. Antes
+        del salto las curvas son en realidad $E_2,\dots,E_6$: $E_1$ antes del
+        salto coincide con $E_2$ después, y así sucesivamente
+        (figs.~\ref{fig:zoom} y~\ref{fig:zoom2}). Esos tramos no representan el
+        estado base. Solución: bajar el valor de búsqueda de autovalores
+        (p.\,ej.\ $-50\meV$) o pedir más autovalores.
+  \item \textbf{Permitividad:} el potencial electrón--donador usa
+        \texttt{eps\_r}$\,=12.5$ y $\Vdd$ usa \texttt{epsilon\_r}$\,=12.9$. Conviene
+        usar un solo valor. Esto también explica la leve pendiente residual de
+        las mesetas del caso 4.
+  \item \textbf{Caso 3, círculo $R=16\nm$:} en $\phi=90^\circ$ debería coincidir con
+        el caso 1 en $d=32\nm$ (es la misma configuración girada $90^\circ$), pero
+        da $E_1\approx13\meV$ con $E_2=E_3\approx21\meV$, frente a
+        $E_1\approx E_2\approx22$--$23\meV$. El donador está justo sobre la interfaz
+        $R_2$, así que el resultado es sensible a la malla.
+\end{enumerate}
+\end{nota}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{c3_el2_R20_zoom.png}
+\caption{Ampliación del salto (elipse, $R=20\nm$). Antes de $\phi\approx5.7^\circ$,
+``State 1'' continúa como ``State 2'' después del salto: el estado base
+verdadero no fue encontrado por el solver.}
+\label{fig:zoom}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{c3_el2_R7.5_zoom.png}\caption{Elipse $\tau=2$, $R=7.5\nm$}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{c3_el3_R7.5_zoom.png}\caption{Superelipse $\tau=3$, $R=7.5\nm$}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{c3_el3_R20_zoom.png}\caption{Superelipse $\tau=3$, $R=20\nm$}\end{subfigure}
+\caption{Las otras ampliaciones exportadas del caso 3 (archivos ``(1)'' en
+\texttt{Caso3/}): el mismo salto aparece en los demás radios de la elipse y la
+superelipse.}
+\label{fig:zoom2}
+\end{figure}
+
+% ============================================================
+\section{Problemas en las densidades exportadas}
+% ============================================================
+
+\begin{nota}[Densidades]
+\begin{enumerate}\setlength\itemsep{3pt}
+  \item \textbf{Caso 4, elipse, $x_1=7.5$, $x_2=22\nm$:} la densidad exportada
+        (fig.~\ref{fig:d22}) muestra al electrón en $D_1$, pero el barrido
+        indica que hasta $x_2\approx22.6\nm$ el estado base está en $D_2$. Hay que
+        revisar qué autovalor se graficó. Por eso no se incluyó en resultados.
+  \item \textbf{Caso 2, $\tau=2$, $d=38.8\nm$:} los archivos
+        \texttt{n=2\_r\_diff=38.8\_e1.png} y \texttt{\_e2.png} son
+        \emph{idénticos} (mismo archivo). Falta exportar el segundo estado
+        degenerado. En resultados se muestra solo uno.
+  \item \textbf{Faltan densidades} para: caso 1, $\tau=3$, $d=50\nm$ (sí existe
+        para $\tau=2,4$); caso 4 con cráter circular (ninguna); y todo el caso 3.
+\end{enumerate}
+\end{nota}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.62\textwidth}\includegraphics[width=\linewidth]{c4_Elipse_D1_7.5.png}\caption{$E(x_2)$, elipse, $x_1=7.5\nm$}\end{subfigure}\hfill
+\begin{subfigure}{0.3\textwidth}\includegraphics[width=\linewidth]{d4_x75_22.png}\caption{$|\psi_1|^2$ exportada en $x_2=22\nm$}\end{subfigure}
+\caption{Caso 4, elipse, $x_1=7.5\nm$: en $x_2=22\nm$ el estado base debería
+estar en $D_2$ (antes del anticruce de $22.6\nm$).}
+\label{fig:d22}
+\end{figure}
+
+% ============================================================
+\section{Inconsistencias entre los dos documentos}
+% ============================================================
+
+\begin{nota}[Dimensiones del cráter elíptico]
+El documento de casos de estudio define el cráter asimétrico como
+$a=\tfrac34R_1=7.5\nm$, $b=\tfrac38R_1=3.75\nm$. En las simulaciones (títulos
+``central ellipsoid with 3/4a and 3/8b'') se usó $a=\tfrac34\cdot5=3.75\nm$,
+$b=\tfrac38\cdot5=1.875\nm$, que es lo que reporta el documento de resultados.
+Con esto también cambia el hito ``sale del cráter'' del caso 2: $d=15\nm$ en
+casos de estudio frente a $d=7.5\nm$ en resultados. Hay que decidir cuál es el
+valor correcto y unificar ambos documentos (o rehacer el caso 2 con
+$a=7.5\nm$, $b=3.75\nm$).
+\end{nota}
+
+% ============================================================
+\section{Qué partes de resultados dependen de estos puntos}
+\label{sec:afecta}
+% ============================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright}p{4.2cm} >{\raggedright\arraybackslash}p{11.6cm}@{}}
+\toprule
+Punto & Dónde aparece en resultados \\
+\midrule
+$\Vdd$ doble (caso 1, $\tau=2$) & Figura del caso 1 con $\tau=2$: la curva está más
+  arriba que las de $\tau=3,4$ ($\sim3\meV$ en $d=40\nm$). Los números del texto
+  se tomaron de $\tau=3,4$. \\
+Falta $\Vdd$ (caso 3, círculo $R=1.5$) & Primera fila de la figura del caso 3 y la
+  frase ``en el círculo los niveles casi no dependen de $\phi$''. \\
+Saltos del caso 3 & Figura del caso 3 (círculo $R=20$; elipse y superelipse
+  $R=7.5$ y $R=20$). Antes del salto la curva no es el estado base. Los
+  mínimos de $R=7.5$ ($E_1\approx-2,\,-1\meV$ en $\phi\approx19^\circ$) quedan lejos
+  del salto y son fiables. El de $R=20$ ($E_1\approx-11\meV$ en $\phi\approx6^\circ$)
+  queda pegado al salto: el mínimo verdadero podría estar a menor $\phi$ y ser
+  más profundo. \\
+Permitividad & Valores absolutos de todas las curvas ($\lesssim$ pocos \%) y
+  pendiente de las mesetas del caso 4. \\
+Caso 3, círculo $R=16$ & Figura de radios adicionales del círculo. \\
+Dimensiones del cráter & Tabla de cráteres (sección 1) y tabla de hitos del
+  caso 2. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

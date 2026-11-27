@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Paquetes ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\graphicspath{{figs/}{../}}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[sub]{font=footnotesize}
+
+% --- Notación ---
+\newcommand{\nm}{\,\text{nm}}
+\newcommand{\meV}{\,\text{meV}}
+\newcommand{\Vdd}{V_{DD}}
+
+% --- Cajas ---
+\newtcolorbox{resumen}[1]{colback=blue!3,colframe=blue!50!black,
+  fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+
+% Densidad de probabilidad: #1 archivo, #2 etiqueta
+\newcommand{\dens}[2]{\begin{subfigure}[t]{0.24\textwidth}\centering
+  \includegraphics[width=\linewidth,trim=60 40 60 60,clip]{#1}\caption{#2}\end{subfigure}}
+
+% Tabla de métricas de una separación: #1 filas de la tabla
+\newcommand{\tablametricas}[1]{%
+\begin{center}\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$r$ & $E_1(a{=}0.1)$ & $E_1(a{=}3)$ & $\mathrm{d}E_1/\mathrm{d}a$ & $a^\ast$ & $A(a^\ast)$ & $E_1$ meseta & $a_{\max}$ \\
+    & (meV) & (meV) & (meV/nm) & (nm) & (nm$^2$) & (meV) & (nm) \\
+\midrule
+#1
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\title{\textbf{Variación del radio interno del anillo 1}\\[4pt]
+\large Dos donadores simétricos con barrera central superelíptica de exponente $r$}
+\author{Mateo Quiceno}
+\date{Octubre 2026}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\section{Modelo y cómo leer las gráficas}
+% ============================================================
+
+Un electrón ($m^*=0.067\,m_0$) en la estructura 2D de cinco regiones
+(barrera central $V_0$ / anillo 1 / barrera $V_0$ / anillo 2 / exterior $V_0$),
+con $V_0=228\meV$, borde exterior del anillo 1 en $R_1=10\nm$ (circular), anillo 2
+entre $R_2=16\nm$ y $R_3=24\nm$, y dominio $2L=80\nm$. Dos donadores fijos en
+$D_{1,2}=(\pm d/2,\,0)$ entran como potenciales de Coulomb regularizados
+($a_{\text{reg}}=0.2\nm$, $\varepsilon_r=12.5$). La energía graficada es la misma
+que en los casos anteriores:
+\begin{equation}
+  E_i = \varepsilon_i + \Vdd(d), \qquad
+  \Vdd(d)=\frac{e^2}{4\pi\varepsilon_0\varepsilon_r d},
+\end{equation}
+con $\varepsilon_i$ el autovalor electrónico (\texttt{schr.Ei}) y $\Vdd$ la
+repulsión entre donadores (\texttt{v\_nn}).
+
+\paragraph{Qué se modifica.} El borde interior del anillo 1 (la barrera
+central) es la superelipse
+\begin{equation}
+  \left|\frac{x}{a}\right|^{r}+\left|\frac{y}{a}\right|^{r}=1 ,
+\end{equation}
+y se barre su semieje $a$ (``Radius Inner Ring'') con paso $0.1\nm$. El
+exponente $r$ es el parámetro \texttt{n1} de COMSOL (en el informe anterior se
+llamó $\tau$): $r=2$ es un círculo y $r=3,4$ lo vuelven cada vez más cuadrado.
+Sobre los ejes el borde siempre está en $a$; sobre la diagonal está en
+$a\,2^{1/2-1/r}$, de modo que para el mismo $a$ la barrera ocupa más área:
+\begin{equation}
+  A(a,r)=4a^2\,\frac{\Gamma(1+1/r)^2}{\Gamma(1+2/r)}
+  \;=\; 3.14\,a^2\ (r{=}2),\quad 3.53\,a^2\ (r{=}3),\quad 3.71\,a^2\ (r{=}4).
+\end{equation}
+Por eso el barrido se corta antes para $r$ mayor (la esquina no puede tocar
+$R_1$): $a_{\max}=9.9$, $8.6$ y $8.1\nm$ para $r=2,3,4$; en los tres casos
+queda un anillo de al menos $\sim0.35\nm$ en la diagonal.
+
+\paragraph{Separación $\xi$.} En las gráficas de este caso $\xi$ es la
+\emph{distancia entre donadores}, $\xi=d=2x_{\text{imp1}}$ (se comprobó con
+$\Vdd$ en cada tabla: $\Vdd=44.6$, $22.3$, $14.9$ y $11.2\meV$ para
+$\xi=2.5$, $5$, $7.5$ y $10\nm$). Ojo: en el informe de los casos 1--4 se usó
+$\xi=d/2$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{geometria_r.png}
+  \caption{Borde de la barrera central para $r=2,3,4$ y tres valores de $a$.
+  El círculo negro es el borde exterior del anillo 1 ($R_1=10\nm$).}
+  \label{fig:geom}
+\end{figure}
+
+\begin{resumen}{Claves de lectura (válidas para todas las separaciones)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Rampa de $E_1$ ($a\lesssim a^\ast$)}: el electrón está ligado a
+        los donadores, en el centro. Al crecer $a$ la barrera $V_0$ los cubre y
+        $E_1$ sube casi linealmente. $E_1(a\to0)$ no depende de $r$.
+  \item \textbf{Codo en $a^\ast$}: anticruce del estado ligado con el estado
+        base del anillo 2. El electrón salta del centro al anillo exterior.
+        Aquí lo definimos como el primer $a$ en que $E_1$ queda a menos de
+        $0.5\meV$ de su valor final.
+  \item \textbf{Meseta ($a>a^\ast$)}: el electrón vive en el anillo 2 y ya no
+        siente la geometría central; $E_1$ es constante (depende de $\xi$ solo
+        por $\Vdd$ y la atracción lejana de los donadores). El primer
+        excitado está a $E_2-E_1\simeq\hbar^2/(2m^*\bar R^2)\approx1.4\meV$
+        con $\bar R\approx20\nm$: es el primer estado rotacional del anillo 2.
+  \item \textbf{Rectas inclinadas que suben}: estados del anillo 1, cada vez
+        más estrecho. Con $r$ mayor el anillo se estrecha antes y estas rectas
+        suben más rápido.
+\end{itemize}
+\end{resumen}
+
+\noindent Las columnas de las tablas de métricas son: $E_1$ en $a=0.1$ y
+$a=3\nm$, la pendiente media de la rampa entre $a=1$ y $3\nm$, el codo
+$a^\ast$, el área de la barrera en el codo $A(a^\ast)$, el valor de $E_1$ en la
+meseta y el último $a$ simulado.
+
+\clearpage
+\input{secciones}
+
+% ============================================================
+\section{Conclusiones}
+% ============================================================
+
+\begin{resumen}{Qué cambia al volver más cuadrada la barrera central}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Para $a$ pequeño la forma de la barrera no importa: los tres
+        exponentes dan el mismo $E_1$ porque el electrón está ligado a los
+        donadores.
+  \item Para el mismo $a$, una barrera con $r$ mayor tapa más área, así que
+        la rampa de $E_1$ es más empinada y el electrón se transfiere al
+        anillo 2 antes: $a^\ast$ baja $0.2$--$0.3\nm$ de $r=2$ a $r=3$, pero
+        solo $\sim0.1\nm$ de $r=3$ a $r=4$, porque el área ganada también es
+        menor ($3.14\to3.53\to3.71\,a^2$).
+  \item El área de la barrera en el codo, $A(a^\ast)$, es prácticamente la
+        misma para $r=2,3,4$ en cada separación (y crece con $\xi$, porque
+        hay que cubrir donadores más alejados del centro). Es la variable
+        natural para comparar exponentes. Las diferencias de unos
+        $3\nm^2$ entre exponentes están dentro de la resolución del
+        barrido: un paso de $0.1\nm$ en $a$ cambia $A$ en $\approx3$--$3.5\nm^2$.
+  \item Después del codo el espectro bajo es el del anillo 2 y no depende
+        de $r$; solo los estados del anillo 1 (rectas inclinadas) siguen
+        sintiendo la barrera, y suben antes cuanto mayor es $r$.
+  \item Al aumentar $\xi$ la rampa se suaviza (los donadores quedan más
+        lejos del centro y la barrera tarda más en cubrirlos) y la meseta baja,
+        porque $\Vdd$ disminuye.
+\end{itemize}
+\end{resumen}
+
+\end{document}

@@ -27,6 +27,7 @@
       --lcd-bg: #0F1C26;
       --lcd-text: #7FE3C3;
       --lcd-text-dim: #3E6B60;
+      --lcd-warn: #F6C453;
       --radius: 10px;
       --radius-sm: 6px;
       --shadow: 0 1px 2px rgba(22, 32, 42, 0.06), 0 8px 22px rgba(22, 32, 42, 0.07);
@@ -36,6 +37,10 @@
 
     * {
       box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     body {
@@ -53,6 +58,12 @@
       max-width: 1320px;
       margin: 0 auto;
       padding: 28px 22px 60px;
+    }
+
+    @media (max-width:640px) {
+      .page {
+        padding: 20px 16px 48px;
+      }
     }
 
     /* ---------- Header ---------- */
@@ -92,7 +103,7 @@
       margin: 6px 0 0;
       color: var(--ink-muted);
       font-size: 14.5px;
-      max-width: 56ch;
+      max-width: 60ch;
     }
 
     .app-header .meta {
@@ -110,14 +121,14 @@
     /* ---------- Layout ---------- */
     .layout {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 340px minmax(0, 1fr);
       gap: 22px;
       align-items: start;
     }
 
     @media (max-width:920px) {
       .layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -162,7 +173,8 @@
       font-size: 10.5px;
     }
 
-    label.field-label {
+    label.field-label,
+    .field-label {
       display: block;
       font-size: 12.5px;
       font-weight: 600;
@@ -172,11 +184,18 @@
       letter-spacing: 0.03em;
     }
 
-    label.field-label:first-child {
+    .field-label:first-child {
       margin-top: 0;
     }
 
+    .field-label .hint {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+
     textarea,
+    select,
     input[type="text"],
     input[type="number"] {
       width: 100%;
@@ -188,10 +207,15 @@
       border-radius: var(--radius-sm);
       padding: 8px 10px;
       outline: none;
-      transition: border-color .15s, box-shadow .15s;
+      transition: border-color .15s, box-shadow .15s, background-color .15s;
+    }
+
+    select {
+      padding: 7px 9px;
     }
 
     textarea:focus,
+    select:focus,
     input[type="text"]:focus,
     input[type="number"]:focus {
       border-color: var(--blue);
@@ -205,15 +229,28 @@
       white-space: pre;
     }
 
+    textarea.drag-over {
+      border-color: var(--blue);
+      border-style: dashed;
+      background: var(--blue-tint);
+    }
+
     .row2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
+    .row3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
     .status-line {
       font-family: var(--font-mono);
       font-size: 11.5px;
+      line-height: 1.5;
       margin-top: 10px;
       padding: 8px 10px;
       border-radius: var(--radius-sm);
@@ -236,11 +273,16 @@
       border-radius: var(--radius-sm);
       padding: 9px 14px;
       border: 1.5px solid transparent;
-      transition: transform .05s ease, filter .15s;
+      transition: transform .05s ease, filter .15s, background-color .15s;
     }
 
     button:active {
       transform: translateY(1px);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
 
     .btn-primary {
@@ -272,6 +314,11 @@
       background: var(--paper);
     }
 
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+
     .btn-row {
       display: flex;
       gap: 8px;
@@ -279,11 +326,16 @@
       flex-wrap: wrap;
     }
 
+    .btn-row.tight {
+      margin-top: 0;
+    }
+
     /* toggle switch */
     .switch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-top: 6px;
     }
 
@@ -330,6 +382,10 @@
       transform: translateX(18px);
     }
 
+    .switch input:focus-visible+.track {
+      box-shadow: 0 0 0 3px var(--blue-tint), 0 0 0 4.5px var(--blue);
+    }
+
     .switch-label {
       font-size: 13px;
       font-weight: 500;
@@ -339,6 +395,11 @@
       font-size: 11.5px;
       color: var(--ink-muted);
       margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .sub-config {
+      margin: 6px 0 12px;
     }
 
     input[type="range"] {
@@ -354,6 +415,7 @@
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--blue-dark);
+      text-transform: none;
     }
 
     /* ---------- Stage (chart side) ---------- */
@@ -361,6 +423,7 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+      min-width: 0;
     }
 
     .card {
@@ -375,7 +438,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -387,15 +452,78 @@
       text-transform: uppercase;
     }
 
+    .card-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
     .chart-wrap {
       position: relative;
-      height: 460px;
+      height: 480px;
     }
 
     @media (max-width:640px) {
       .chart-wrap {
-        height: 340px;
+        height: 360px;
       }
+    }
+
+    .chart-wrap canvas {
+      cursor: crosshair;
+    }
+
+    /* hover readout floating over the chart */
+    .hover-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: nowrap;
+      display: none;
+      z-index: 2;
+    }
+
+    .hover-panel .hp-x {
+      font-weight: 700;
+      margin-bottom: 3px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .hover-panel .hp-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hover-panel .sw {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .hover-panel .hp-v {
+      margin-left: auto;
+      padding-left: 12px;
+      font-weight: 600;
+    }
+
+    .hover-panel .hp-foot {
+      margin-top: 4px;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
     }
 
     /* LCD readout */
@@ -408,23 +536,49 @@
       display: grid;
       gap: 6px;
       box-shadow: inset 0 0 0 1px rgba(127, 227, 195, 0.12);
+      margin-top: 10px;
     }
 
     .lcd-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 12px;
+      font-size: 12.5px;
+      align-items: baseline;
+    }
+
+    .lcd-row.head {
+      font-size: 11px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(127, 227, 195, 0.12);
     }
 
     .lcd-row .val {
       color: var(--lcd-text);
       font-weight: 600;
       text-shadow: 0 0 8px rgba(127, 227, 195, 0.35);
+      text-align: right;
+    }
+
+    .lcd-row .dval {
+      color: var(--lcd-text);
+      opacity: 0.8;
+      text-align: right;
+      min-width: 9ch;
+    }
+
+    .lcd-row.dim {
+      opacity: 0.45;
     }
 
     .lcd-empty {
       color: var(--lcd-text-dim);
       font-size: 12.5px;
+    }
+
+    .lcd-warn {
+      color: var(--lcd-warn);
+      font-size: 11.5px;
     }
 
     table.data-table {
@@ -439,10 +593,10 @@
       padding: 6px 8px;
       text-align: right;
       border-bottom: 1px solid var(--panel-border);
+      white-space: nowrap;
     }
 
     table.data-table th {
-      text-align: right;
       color: var(--ink-muted);
       font-weight: 600;
       background: var(--paper);
@@ -455,12 +609,40 @@
       text-align: left;
     }
 
+    table.data-table td.extrap {
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
     .table-scroll {
-      max-height: 260px;
+      max-height: 300px;
       overflow: auto;
       border: 1px solid var(--panel-border);
       border-radius: var(--radius-sm);
-      margin-top: 10px;
+      margin-top: 12px;
+    }
+
+    .tbl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      align-items: end;
+      gap: 10px;
+    }
+
+    @media (max-width:640px) {
+      .tbl-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+
+      .tbl-grid button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .table-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 8px;
     }
 
     footer {
@@ -469,6 +651,25 @@
       color: var(--ink-muted);
       font-size: 12px;
       font-family: var(--font-mono);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--blue);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -480,8 +681,8 @@
       <div>
         <span class="brand-mark">FIG. INSTRUMENT</span>
         <h1>Donor&#8209;Pair Energy Explorer</h1>
-        <p>Paste your eigenvalue data, choose how the curves are fit, and read off energies at any donor&#8211;donor
-          distance.</p>
+        <p>Paste or drop your COMSOL eigenvalue table, choose how the curves are fit, and read off energies at any
+          point of the sweep &mdash; distance, field, angle&hellip;</p>
       </div>
       <div class="meta" id="metaBox">
         <div>states: <b id="metaStates">&mdash;</b></div>
@@ -496,24 +697,40 @@
 
         <div class="control-group">
           <div class="eyebrow"><span class="num">01</span> DATA INPUT</div>
-          <label class="field-label" for="dataInput">Paste table (any of: 4, 3 or 2 columns &mdash; the last two must be
-            energy, distance)</label>
+          <label class="field-label" for="dataInput">Paste table <span class="hint">&mdash; or drop a .txt / .csv
+              file here</span></label>
           <textarea id="dataInput" spellcheck="false" placeholder="x_imp1&#9;Valor propio&#9;Energ&iacute;a propia (eV)&#9;Distancia (nm)
 0.0000&#9;0.032082&#9;0.032082&#9;0.0000
 0.0000&#9;0.033634&#9;0.033634&#9;0.0000
-...">
-</textarea>
+..."></textarea>
           <div class="btn-row">
             <button class="btn-primary" id="plotBtn">Plot data</button>
-            <button class="btn-secondary" id="exampleBtn">Load example</button>
+            <button class="btn-secondary" id="openFileBtn">Open file&hellip;</button>
+            <button class="btn-ghost" id="exampleBtn">Example</button>
             <button class="btn-ghost" id="clearBtn">Clear</button>
           </div>
-          <div class="status-line" id="statusLine">Waiting for data&hellip;</div>
+          <input type="file" id="fileInput" class="sr-only" accept=".txt,.csv,.tsv,.dat,text/plain,text/csv" />
+          <div class="row2">
+            <div>
+              <label class="field-label" for="eColSelect">Energy column</label>
+              <select id="eColSelect">
+                <option value="auto">Auto</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="xColSelect">Sweep (x) column</label>
+              <select id="xColSelect">
+                <option value="auto">Auto</option>
+              </select>
+            </div>
+          </div>
+          <div class="status-line" id="statusLine" role="status">Waiting for data&hellip;</div>
         </div>
 
         <div class="control-group">
-          <div class="eyebrow"><span class="num">02</span> APPEARANCE</div>
-          <label class="field-label" for="titleInput">Chart title</label>
+          <div class="eyebrow"><span class="num">02</span> AXES &amp; LABELS</div>
+          <label class="field-label" for="titleInput">Chart title <span class="hint">&mdash; leave empty for
+              none</span></label>
           <input type="text" id="titleInput" value="Donor-Pair Energy Levels vs. Distance" />
           <div class="row2">
             <div>
@@ -525,83 +742,144 @@
               <input type="text" id="yLabelInput" value="Energy (eV)" />
             </div>
           </div>
-          <label class="field-label">Distance range shown (nm)</label>
           <div class="row2">
-            <input type="number" id="rangeMin" placeholder="min" />
-            <input type="number" id="rangeMax" placeholder="max" />
+            <div>
+              <label class="field-label" for="xUnitInput">X unit</label>
+              <input type="text" id="xUnitInput" value="nm" placeholder="nm, kV/cm, T, °" />
+            </div>
+            <div>
+              <label class="field-label" for="unitSelect">Energy shown in</label>
+              <select id="unitSelect">
+                <option value="eV" selected>eV</option>
+                <option value="meV">meV</option>
+              </select>
+            </div>
+          </div>
+          <label class="field-label">X range <span class="hint">&mdash; points outside are left out of the
+              fit</span></label>
+          <div class="row2">
+            <input type="number" id="rangeMin" placeholder="min" aria-label="X range minimum" step="any" />
+            <input type="number" id="rangeMax" placeholder="max" aria-label="X range maximum" step="any" />
+          </div>
+          <label class="field-label">Y range <span class="hint">&mdash; empty = auto</span></label>
+          <div class="row2">
+            <input type="number" id="yMin" placeholder="auto" aria-label="Y range minimum" step="any" />
+            <input type="number" id="yMax" placeholder="auto" aria-label="Y range maximum" step="any" />
           </div>
         </div>
 
         <div class="control-group">
           <div class="eyebrow"><span class="num">03</span> CURVE FITTING &amp; SMOOTHING</div>
 
-          <label class="field-label" for="fitMethodSelect">Fitting Algorithm</label>
-          <select id="fitMethodSelect"
-            style="width:100%; font-family:var(--font-mono); font-size:12.5px; color:var(--ink); padding:7px 9px; border-radius:var(--radius-sm); border:1.5px solid var(--panel-border); background:#FBFCFD; margin-bottom:4px; outline:none;">
+          <label class="field-label" for="fitMethodSelect">Fitting algorithm</label>
+          <select id="fitMethodSelect">
             <option value="natural" selected>Natural Cubic Spline (C² smooth)</option>
-            <option value="pchip">Monotone Cubic (PCHIP - no overshoot)</option>
+            <option value="pchip">Monotone Cubic (PCHIP &ndash; no overshoot)</option>
             <option value="akima">Akima Spline (local smoothness)</option>
-            <option value="piecewise">Piecewise Spline (auto-break at jumps)</option>
+            <option value="piecewise">Piecewise PCHIP (always break at jumps)</option>
             <option value="linear">Straight lines (Linear)</option>
           </select>
-          <div class="switch-help" style="margin-bottom:12px;">PCHIP &amp; Akima prevent fake oscillations around abrupt
-            steps/jumps.</div>
+          <div class="switch-help" style="margin-bottom:12px;">PCHIP &amp; Akima avoid fake oscillations around abrupt
+            steps. Outside the data, every method extrapolates linearly (flagged in the readout).</div>
 
-          <!-- Jump / Discontinuity Break Detection -->
           <div class="switch-row">
-            <span class="switch-label">Break splines at jumps / breaks</span>
+            <span class="switch-label">Break curves at jumps</span>
             <label class="switch">
-              <input type="checkbox" id="breakToggle" checked />
+              <input type="checkbox" id="breakToggle" checked aria-label="Break curves at jumps" />
               <span class="track"></span>
             </label>
           </div>
-          <div class="switch-help">Splits fitting across abrupt steps ("quiebres") so 1 spline segment fits per smooth
-            region.</div>
-          <div id="breakConfigRow" style="margin-top:6px; margin-bottom:12px;">
+          <div class="switch-help">Splits the fit across abrupt steps (&ldquo;quiebres&rdquo;) so each smooth region
+            gets its own spline.</div>
+          <div id="breakConfigRow" class="sub-config">
             <label class="field-label" for="breakThresholdSlider">Jump threshold &mdash; <span class="range-value"
                 id="breakThresholdValue">0.0030</span> eV</label>
             <input type="range" id="breakThresholdSlider" min="0.0005" max="0.02" step="0.0005" value="0.003" />
           </div>
 
-          <!-- Point Simplification / RDP Downsampling -->
           <div class="switch-row">
-            <span class="switch-label">Simplify points (RDP reduction)</span>
+            <span class="switch-label">Simplify points (RDP)</span>
             <label class="switch">
-              <input type="checkbox" id="simplifyToggle" />
+              <input type="checkbox" id="simplifyToggle" aria-label="Simplify points" />
               <span class="track"></span>
             </label>
           </div>
-          <div class="switch-help">Reduces redundant points in flat/linear regions so 1 spline is used instead of 4.
-          </div>
-          <div id="simplifyConfigRow" style="margin-top:6px; margin-bottom:12px; display:none;">
-            <label class="field-label" for="simplifyTolSlider">Simplification tolerance &mdash; <span
-                class="range-value" id="simplifyTolValue">0.0005</span> eV</label>
+          <div class="switch-help">Drops redundant points in flat or linear stretches before fitting.</div>
+          <div id="simplifyConfigRow" class="sub-config" style="display:none;">
+            <label class="field-label" for="simplifyTolSlider">Tolerance &mdash; <span class="range-value"
+                id="simplifyTolValue">0.0005</span> eV</label>
             <input type="range" id="simplifyTolSlider" min="0.0001" max="0.005" step="0.0001" value="0.0005" />
           </div>
 
           <label class="field-label" for="resSlider">Curve resolution &mdash; <span class="range-value"
-              id="resValue">18</span> pts/segment</label>
+              id="resValue">18</span> pts/interval</label>
           <input type="range" id="resSlider" min="1" max="50" value="18" />
 
           <div class="switch-row" style="margin-top:16px;">
             <span class="switch-label">Show raw data markers</span>
             <label class="switch">
-              <input type="checkbox" id="markersToggle" checked />
+              <input type="checkbox" id="markersToggle" checked aria-label="Show raw data markers" />
               <span class="track"></span>
             </label>
           </div>
-          <div class="switch-help">Turn off if dense data makes the markers overlap into a blob.</div>
           <label class="field-label" for="markerSizeSlider">Marker size &mdash; <span class="range-value"
               id="markerSizeValue">4</span> px</label>
-          <input type="range" id="markerSizeSlider" min="0" max="8" step="0.5" value="4" />
+          <input type="range" id="markerSizeSlider" min="0.5" max="8" step="0.5" value="4" />
         </div>
 
         <div class="control-group">
-          <div class="eyebrow"><span class="num">04</span> INTERPOLATE AT A DISTANCE</div>
-          <label class="field-label" for="queryInput">Distance (nm)</label>
-          <input type="number" id="queryInput" placeholder="e.g. 15.5" />
-          <div class="lcd" id="lcdReadout" style="margin-top:10px;">
-            <div class="lcd-empty">Plot data, then enter a distance above.</div>
+          <div class="eyebrow"><span class="num">04</span> FIGURE &amp; EXPORT</div>
+          <div class="row2">
+            <div>
+              <label class="field-label" for="legendPosSelect">Legend</label>
+              <select id="legendPosSelect">
+                <option value="right" selected>Right</option>
+                <option value="bottom">Bottom</option>
+                <option value="top">Top</option>
+                <option value="in-tr">Inside · top right</option>
+                <option value="in-tl">Inside · top left</option>
+                <option value="in-br">Inside · bottom right</option>
+                <option value="in-bl">Inside · bottom left</option>
+                <option value="none">Hidden</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="localeSelect">Decimal mark</label>
+              <select id="localeSelect">
+                <option value="" selected>Browser default</option>
+                <option value="en-US">Point (0.035)</option>
+                <option value="es-CO">Comma (0,035)</option>
+              </select>
+            </div>
+          </div>
+          <label class="field-label" for="lineWidthSlider">Line width &mdash; <span class="range-value"
+              id="lineWidthValue">2.4</span> px</label>
+          <input type="range" id="lineWidthSlider" min="0.8" max="5" step="0.2" value="2.4" />
+          <label class="field-label" for="fontScaleSlider">Text size &mdash; <span class="range-value"
+              id="fontScaleValue">100</span>%</label>
+          <input type="range" id="fontScaleSlider" min="0.7" max="1.8" step="0.05" value="1" />
+          <label class="field-label">Export size <span class="hint">&mdash; width × height (px) × scale</span></label>
+          <div class="row3">
+            <input type="number" id="expW" value="1100" min="300" max="4000" aria-label="Export width" />
+            <input type="number" id="expH" value="580" min="200" max="4000" aria-label="Export height" />
+            <select id="expScale" aria-label="Export scale">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="3" selected>3×</option>
+              <option value="4">4×</option>
+            </select>
+          </div>
+          <div class="switch-help">Exports always use a white background, so figures drop straight into LaTeX or
+            Word.</div>
+        </div>
+
+        <div class="control-group">
+          <div class="eyebrow"><span class="num">05</span> READ OFF A VALUE</div>
+          <label class="field-label" for="queryInput">x value <span class="hint">&mdash; or click on the
+              plot</span></label>
+          <input type="number" id="queryInput" placeholder="e.g. 15.5" step="any" />
+          <div class="lcd" id="lcdReadout">
+            <div class="lcd-empty">Plot data, then enter an x value above.</div>
           </div>
         </div>
 
@@ -611,33 +889,49 @@
       <section class="stage">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">Energy vs. Distance</span>
-            <button class="btn-ghost" id="downloadPngBtn">Download PNG</button>
+            <div>
+              <div class="card-title">Energy vs. sweep</div>
+              <div class="card-sub">Hover to read every state &middot; click to pin &middot; click a legend entry to
+                hide a state</div>
+            </div>
+            <div class="btn-row tight">
+              <button class="btn-ghost btn-sm" id="copyPngBtn" hidden>Copy image</button>
+              <button class="btn-secondary btn-sm" id="downloadPngBtn">Download PNG</button>
+            </div>
           </div>
-          <div class="chart-wrap"><canvas id="chartCanvas"></canvas></div>
+          <div class="chart-wrap" id="chartWrap">
+            <canvas id="chartCanvas" role="img" aria-label="Energy levels plot"></canvas>
+            <div class="hover-panel" id="hoverPanel"></div>
+          </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">Build an interpolation table</span>
+            <span class="card-title">Interpolation table</span>
           </div>
-          <div class="row2" style="grid-template-columns:1fr 1fr 1fr auto; align-items:end; gap:10px;">
-            <div><label class="field-label">From (nm)</label><input type="number" id="tblFrom" /></div>
-            <div><label class="field-label">To (nm)</label><input type="number" id="tblTo" /></div>
-            <div><label class="field-label">Step (nm)</label><input type="number" id="tblStep" value="1" /></div>
-            <button class="btn-secondary" id="tblBuildBtn" style="height:36px;">Build table</button>
+          <div class="tbl-grid">
+            <div><label class="field-label" for="tblFrom">From</label><input type="number" id="tblFrom"
+                step="any" /></div>
+            <div><label class="field-label" for="tblTo">To</label><input type="number" id="tblTo" step="any" />
+            </div>
+            <div><label class="field-label" for="tblStep">Step</label><input type="number" id="tblStep" value="1"
+                step="any" /></div>
+            <button class="btn-secondary" id="tblBuildBtn">Build table</button>
           </div>
-          <div class="table-scroll" id="tableScroll" style="display:none;">
+          <div class="table-scroll" id="tableScroll" hidden>
             <table class="data-table" id="interpTable"></table>
           </div>
-          <div class="btn-row">
-            <button class="btn-ghost" id="tblDownloadBtn" style="display:none;">Download CSV</button>
+          <div class="table-note" id="tableNote" hidden></div>
+          <div class="btn-row" id="tableActions" hidden>
+            <button class="btn-ghost btn-sm" id="tblCopyBtn">Copy (for Excel / Origin)</button>
+            <button class="btn-ghost btn-sm" id="tblDownloadBtn">Download CSV</button>
           </div>
         </div>
       </section>
     </div>
 
-    <footer>Cubic-spline fitting runs entirely in your browser &mdash; nothing is uploaded.</footer>
+    <footer>Everything runs in your browser &mdash; nothing is uploaded. Settings and data are remembered on this
+      device &middot; <button class="link-btn" id="resetBtn">reset everything</button></footer>
   </div>
 
   <script>
@@ -645,13 +939,43 @@
       "use strict";
 
       /* ============================================================
-         1. NUMERICAL HELPERS — splines (Natural, PCHIP, Akima), RDP simplification, Jump Detection
+         1. NUMERICS — splines (Natural, PCHIP, Akima, linear), RDP, jump detection
+         Each fitter returns { f(x) valid inside [x0, xn], dL, dR } where dL/dR are the
+         end slopes used for (linear) extrapolation.
          ============================================================ */
 
-      // --- Natural Cubic Spline ---
-      function fitNaturalCubicSpline(xs, ys) {
+      // largest i in [0, n-2] with xs[i] <= x (clamped)
+      function findInterval(xs, x) {
         const n = xs.length;
-        if (n < 3) return null;
+        if (x <= xs[0]) return 0;
+        if (x >= xs[n - 1]) return n - 2;
+        let lo = 0, hi = n - 2;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (xs[mid] <= x) lo = mid; else hi = mid - 1;
+        }
+        return lo;
+      }
+
+      function makeLinear(xs, ys) {
+        const n = xs.length;
+        if (n === 1) return { f: () => ys[0], dL: 0, dR: 0 };
+        const f = x => {
+          const i = findInterval(xs, x);
+          const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+          return ys[i] + t * (ys[i + 1] - ys[i]);
+        };
+        return {
+          f,
+          dL: (ys[1] - ys[0]) / (xs[1] - xs[0]),
+          dR: (ys[n - 1] - ys[n - 2]) / (xs[n - 1] - xs[n - 2])
+        };
+      }
+
+      // --- Natural Cubic Spline ---
+      function makeNatural(xs, ys) {
+        const n = xs.length;
+        if (n < 3) return makeLinear(xs, ys);
         const h = new Array(n - 1);
         for (let i = 0; i < n - 1; i++) h[i] = xs[i + 1] - xs[i];
 
@@ -666,7 +990,6 @@
           mu[i] = h[i] / l[i];
           z[i] = (alpha[i] - h[i - 1] * z[i - 1]) / l[i];
         }
-        l[n - 1] = 1; z[n - 1] = 0;
 
         const c = new Array(n).fill(0), b = new Array(n).fill(0), d = new Array(n).fill(0);
         for (let j = n - 2; j >= 0; j--) {
@@ -674,350 +997,319 @@
           b[j] = (ys[j + 1] - ys[j]) / h[j] - h[j] * (c[j + 1] + 2 * c[j]) / 3;
           d[j] = (c[j + 1] - c[j]) / (3 * h[j]);
         }
-        return { xs, ys, b, c, d, n };
+        const f = x => {
+          const i = findInterval(xs, x);
+          const dx = x - xs[i];
+          return ys[i] + dx * (b[i] + dx * (c[i] + dx * d[i]));
+        };
+        const hl = h[n - 2];
+        return { f, dL: b[0], dR: b[n - 2] + 2 * c[n - 2] * hl + 3 * d[n - 2] * hl * hl };
       }
 
-      function evalSpline(spline, x) {
-        if (!spline) return NaN;
-        const { xs, ys, b, c, d, n } = spline;
-        let i;
-        if (x <= xs[0]) i = 0;
-        else if (x >= xs[n - 1]) i = n - 2;
-        else { i = 0; for (let k = 0; k < n - 1; k++) { if (x >= xs[k] && x <= xs[k + 1]) { i = k; break; } } }
-        const dx = x - xs[i];
-        return ys[i] + b[i] * dx + c[i] * dx * dx + d[i] * dx * dx * dx;
+      // --- Cubic Hermite evaluation (shared by PCHIP and Akima) ---
+      function makeHermite(xs, ys, d) {
+        const f = x => {
+          const i = findInterval(xs, x);
+          const h = xs[i + 1] - xs[i];
+          const t = (x - xs[i]) / h;
+          const t2 = t * t, t3 = t2 * t;
+          return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * d[i]
+            + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * d[i + 1];
+        };
+        return { f, dL: d[0], dR: d[d.length - 1] };
       }
 
-      // --- Monotone Cubic Spline (PCHIP - Fritsch-Carlson) ---
-      function fitMonotoneCubicSpline(xs, ys) {
+      // --- Monotone Cubic (PCHIP, Fritsch–Carlson with SciPy-style end conditions) ---
+      function pchipEnd(h0, h1, m0, m1) {
+        let d = ((2 * h0 + h1) * m0 - h0 * m1) / (h0 + h1);
+        if (Math.sign(d) !== Math.sign(m0)) d = 0;
+        else if (Math.sign(m0) !== Math.sign(m1) && Math.abs(d) > Math.abs(3 * m0)) d = 3 * m0;
+        return d;
+      }
+
+      function makePchip(xs, ys) {
         const n = xs.length;
-        if (n < 2) return null;
-        const h = new Array(n - 1);
-        const delta = new Array(n - 1);
+        if (n < 3) return makeLinear(xs, ys);
+        const h = new Array(n - 1), delta = new Array(n - 1);
         for (let i = 0; i < n - 1; i++) {
           h[i] = xs[i + 1] - xs[i];
           delta[i] = (ys[i + 1] - ys[i]) / h[i];
         }
         const d = new Array(n).fill(0);
-        if (n === 2) {
-          d[0] = delta[0];
-          d[1] = delta[0];
-        } else {
-          for (let i = 1; i < n - 1; i++) {
-            if (delta[i - 1] * delta[i] <= 0) {
-              d[i] = 0;
-            } else {
-              const w1 = 2 * h[i] + h[i - 1];
-              const w2 = h[i] + 2 * h[i - 1];
-              d[i] = (w1 + w2) / (w1 / delta[i - 1] + w2 / delta[i]);
-            }
-          }
-          d[0] = ((2 * h[0] + h[1]) * delta[0] - h[0] * delta[1]) / (h[0] + h[1]);
-          if (d[0] * delta[0] < 0) d[0] = 0;
-          else if (delta[0] * delta[1] < 0 && Math.abs(d[0]) > Math.abs(3 * delta[0])) d[0] = 3 * delta[0];
-
-          d[n - 1] = ((2 * h[n - 2] + (n > 3 ? h[n - 3] : h[n - 2])) * delta[n - 2] - h[n - 2] * (n > 3 ? delta[n - 3] : delta[n - 2])) / (h[n - 2] + (n > 3 ? h[n - 3] : h[n - 2]));
-          if (d[n - 1] * delta[n - 2] < 0) d[n - 1] = 0;
-          else if (delta[n - 2] * (n > 3 ? delta[n - 3] : delta[n - 2]) < 0 && Math.abs(d[n - 1]) > Math.abs(3 * delta[n - 2])) d[n - 1] = 3 * delta[n - 2];
+        for (let i = 1; i < n - 1; i++) {
+          if (delta[i - 1] * delta[i] <= 0) continue;
+          const w1 = 2 * h[i] + h[i - 1];
+          const w2 = h[i] + 2 * h[i - 1];
+          d[i] = (w1 + w2) / (w1 / delta[i - 1] + w2 / delta[i]);
         }
-        return { xs, ys, d, n };
-      }
-
-      function evalMonotoneCubic(spline, x) {
-        if (!spline) return NaN;
-        const { xs, ys, d, n } = spline;
-        let i;
-        if (x <= xs[0]) return ys[0];
-        if (x >= xs[n - 1]) return ys[n - 1];
-        i = 0;
-        for (let k = 0; k < n - 1; k++) {
-          if (x >= xs[k] && x <= xs[k + 1]) { i = k; break; }
-        }
-        const h = xs[i + 1] - xs[i];
-        const t = (x - xs[i]) / h;
-        const t2 = t * t;
-        const t3 = t2 * t;
-        const h00 = 2 * t3 - 3 * t2 + 1;
-        const h10 = t3 - 2 * t2 + t;
-        const h01 = -2 * t3 + 3 * t2;
-        const h11 = t3 - t2;
-        return h00 * ys[i] + h10 * h * d[i] + h01 * ys[i + 1] + h11 * h * d[i + 1];
+        d[0] = pchipEnd(h[0], h[1], delta[0], delta[1]);
+        d[n - 1] = pchipEnd(h[n - 2], h[n - 3], delta[n - 2], delta[n - 3]);
+        return makeHermite(xs, ys, d);
       }
 
       // --- Akima Spline ---
-      function fitAkimaSpline(xs, ys) {
+      function makeAkima(xs, ys) {
         const n = xs.length;
-        if (n < 3) return fitMonotoneCubicSpline(xs, ys);
-        const m = new Array(n - 1);
-        for (let i = 0; i < n - 1; i++) {
-          m[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
-        }
-        const mExt = new Array(n + 3);
-        for (let i = 0; i < n - 1; i++) mExt[i + 2] = m[i];
-        mExt[1] = 2 * mExt[2] - mExt[3];
-        mExt[0] = 2 * mExt[1] - mExt[2];
-        mExt[n + 1] = 2 * mExt[n] - mExt[n - 1];
-        mExt[n + 2] = 2 * mExt[n + 1] - mExt[n];
+        if (n < 3) return makeLinear(xs, ys);
+        const m = new Array(n + 3);
+        for (let i = 0; i < n - 1; i++) m[i + 2] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+        m[1] = 2 * m[2] - m[3];
+        m[0] = 2 * m[1] - m[2];
+        m[n + 1] = 2 * m[n] - m[n - 1];
+        m[n + 2] = 2 * m[n + 1] - m[n];
 
         const t = new Array(n);
         for (let i = 0; i < n; i++) {
-          const w1 = Math.abs(mExt[i + 3] - mExt[i + 2]);
-          const w2 = Math.abs(mExt[i + 1] - mExt[i]);
-          if (w1 + w2 === 0) {
-            t[i] = (mExt[i + 1] + mExt[i + 2]) / 2;
-          } else {
-            t[i] = (w1 * mExt[i + 1] + w2 * mExt[i + 2]) / (w1 + w2);
-          }
+          const w1 = Math.abs(m[i + 3] - m[i + 2]);
+          const w2 = Math.abs(m[i + 1] - m[i]);
+          t[i] = (w1 + w2 === 0) ? (m[i + 1] + m[i + 2]) / 2 : (w1 * m[i + 1] + w2 * m[i + 2]) / (w1 + w2);
         }
-        return { xs, ys, d: t, n };
+        return makeHermite(xs, ys, t);
       }
 
-      // --- Linear Interpolation ---
-      function evalLinear(xs, ys, x) {
-        const n = xs.length;
-        if (n === 0) return NaN;
-        if (n === 1) return ys[0];
-        let i;
-        if (x <= xs[0]) i = 0;
-        else if (x >= xs[n - 1]) i = n - 2;
-        else { i = 0; for (let k = 0; k < n - 1; k++) { if (x >= xs[k] && x <= xs[k + 1]) { i = k; break; } } }
-        const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
-        return ys[i] + t * (ys[i + 1] - ys[i]);
-      }
+      const FITTERS = { natural: makeNatural, pchip: makePchip, akima: makeAkima, linear: makeLinear, piecewise: makePchip };
 
-      // --- Ramer-Douglas-Peucker (RDP) Point Simplification ---
-      function perpDistance(p, lineStart, lineEnd) {
-        const dx = lineEnd.x - lineStart.x;
-        const dy = lineEnd.y - lineStart.y;
-        if (dx === 0 && dy === 0) return Math.hypot(p.x - lineStart.x, p.y - lineStart.y);
-        const num = Math.abs(dy * p.x - dx * p.y + lineEnd.x * lineStart.y - lineEnd.y * lineStart.x);
-        const den = Math.hypot(dx, dy);
-        return num / den;
-      }
-
+      // --- Ramer–Douglas–Peucker, using vertical deviation so the tolerance is in energy units ---
       function simplifyRDP(points, epsilon) {
         if (points.length <= 2) return points;
-        let dmax = 0;
-        let index = 0;
         const end = points.length - 1;
+        const a = points[0], b = points[end];
+        const slope = (b.y - a.y) / (b.x - a.x);
+        let dmax = 0, index = 0;
         for (let i = 1; i < end; i++) {
-          const d = perpDistance(points[i], points[0], points[end]);
-          if (d > dmax) {
-            index = i;
-            dmax = d;
-          }
+          const dev = Math.abs(points[i].y - (a.y + slope * (points[i].x - a.x)));
+          if (dev > dmax) { dmax = dev; index = i; }
         }
-        if (dmax > epsilon) {
-          const rec1 = simplifyRDP(points.slice(0, index + 1), epsilon);
-          const rec2 = simplifyRDP(points.slice(index), epsilon);
-          return rec1.slice(0, rec1.length - 1).concat(rec2);
-        } else {
-          return [points[0], points[end]];
-        }
+        if (dmax <= epsilon) return [a, b];
+        const left = simplifyRDP(points.slice(0, index + 1), epsilon);
+        const right = simplifyRDP(points.slice(index), epsilon);
+        return left.slice(0, -1).concat(right);
       }
 
-      // --- Unified State Curve Fitting Engine (Spline + Jump Break Detection + RDP) ---
-      function fitStateCurve(rawXs, rawYs, method, breakEnabled, jumpThreshold, simplifyEnabled, simplifyTol) {
-        if (!rawXs || rawXs.length === 0) return { xs: [], ys: [], subfits: [], method };
+      // --- State curve: simplification → jump detection → one fit per smooth segment ---
+      function fitStateCurve(rawXs, rawYs, S) {
+        if (!rawXs.length) return { xs: [], ys: [], segs: [] };
 
-        // 1. Point Simplification
         let pts = rawXs.map((x, i) => ({ x, y: rawYs[i] }));
-        if (simplifyEnabled && pts.length > 2) {
-          pts = simplifyRDP(pts, simplifyTol);
-        }
+        if (S.simplify && pts.length > 2) pts = simplifyRDP(pts, S.simplifyTol);
         const xs = pts.map(p => p.x);
         const ys = pts.map(p => p.y);
 
-        if (xs.length < 2) {
-          return { xs, ys, subfits: [{ xs, ys, type: 'linear' }], method };
-        }
-
-        // 2. Discontinuity / Jump Detection
-        const subsegments = [];
-        let curXs = [xs[0]];
-        let curYs = [ys[0]];
-
+        const breaking = S.breakEnabled || S.method === 'piecewise';
+        const raw = [];
+        let cur = { xs: [xs[0]], ys: [ys[0]] };
         for (let i = 0; i < xs.length - 1; i++) {
-          const deltaY = Math.abs(ys[i + 1] - ys[i]);
-          const isJump = (breakEnabled || method === 'piecewise') && (deltaY >= jumpThreshold);
-
-          if (isJump) {
-            subsegments.push({ xs: curXs, ys: curYs });
-            curXs = [xs[i + 1]];
-            curYs = [ys[i + 1]];
-          } else {
-            curXs.push(xs[i + 1]);
-            curYs.push(ys[i + 1]);
+          if (breaking && Math.abs(ys[i + 1] - ys[i]) >= S.jump) {
+            raw.push(cur);
+            cur = { xs: [], ys: [] };
           }
+          cur.xs.push(xs[i + 1]);
+          cur.ys.push(ys[i + 1]);
         }
-        subsegments.push({ xs: curXs, ys: curYs });
+        raw.push(cur);
 
-        // 3. Fit Subsegments
-        const subfits = subsegments.map(seg => {
-          const sXs = seg.xs;
-          const sYs = seg.ys;
-          if (sXs.length < 2) return { type: 'point', xs: sXs, ys: sYs };
-          const activeMethod = (method === 'piecewise') ? 'pchip' : method;
-          if (activeMethod === 'natural') {
-            if (sXs.length >= 3) return { type: 'natural', fit: fitNaturalCubicSpline(sXs, sYs), xs: sXs, ys: sYs };
-            return { type: 'linear', xs: sXs, ys: sYs };
-          } else if (activeMethod === 'pchip') {
-            return { type: 'pchip', fit: fitMonotoneCubicSpline(sXs, sYs), xs: sXs, ys: sYs };
-          } else if (activeMethod === 'akima') {
-            return { type: 'akima', fit: fitAkimaSpline(sXs, sYs), xs: sXs, ys: sYs };
-          } else {
-            return { type: 'linear', xs: sXs, ys: sYs };
-          }
-        });
-
-        return { xs, ys, subfits, method };
+        const fitter = FITTERS[S.method] || makeNatural;
+        const segs = raw.map(seg => ({ xs: seg.xs, ys: seg.ys, fn: fitter(seg.xs, seg.ys) }));
+        return { xs, ys, segs };
       }
 
-      function evalStateCurve(stateFit, x) {
-        if (!stateFit || !stateFit.subfits || stateFit.subfits.length === 0) return NaN;
-        const { subfits } = stateFit;
-
-        for (let s = 0; s < subfits.length; s++) {
-          const sf = subfits[s];
-          const sMin = sf.xs[0];
-          const sMax = sf.xs[sf.xs.length - 1];
-
-          if (x >= sMin && x <= sMax) {
-            if (sf.type === 'natural' && sf.fit) return evalSpline(sf.fit, x);
-            if ((sf.type === 'pchip' || sf.type === 'akima') && sf.fit) return evalMonotoneCubic(sf.fit, x);
-            return evalLinear(sf.xs, sf.ys, x);
+      // Returns { y, extrap, gap } — extrap: outside the data, gap: inside a detected jump
+      function evalState(st, x) {
+        const segs = st.segs;
+        if (!segs || !segs.length) return { y: NaN, extrap: true, gap: false };
+        const first = segs[0], last = segs[segs.length - 1];
+        const x0 = first.xs[0], xn = last.xs[last.xs.length - 1];
+        if (x < x0) return { y: first.ys[0] + first.fn.dL * (x - x0), extrap: true, gap: false };
+        if (x > xn) return { y: last.ys[last.ys.length - 1] + last.fn.dR * (x - xn), extrap: true, gap: false };
+        for (let s = 0; s < segs.length; s++) {
+          const seg = segs[s];
+          if (x >= seg.xs[0] && x <= seg.xs[seg.xs.length - 1]) return { y: seg.fn.f(x), extrap: false, gap: false };
+          const next = segs[s + 1];
+          if (next && x > seg.xs[seg.xs.length - 1] && x < next.xs[0]) {
+            const mid = (seg.xs[seg.xs.length - 1] + next.xs[0]) / 2;
+            return { y: x < mid ? seg.ys[seg.ys.length - 1] : next.ys[0], extrap: false, gap: true };
           }
         }
-
-        // Outer or gap fallback
-        if (x < subfits[0].xs[0]) return evalSubfit(subfits[0], x);
-        const lastSf = subfits[subfits.length - 1];
-        if (x > lastSf.xs[lastSf.xs.length - 1]) return evalSubfit(lastSf, x);
-
-        // Jump gaps
-        for (let s = 0; s < subfits.length - 1; s++) {
-          const sf1 = subfits[s];
-          const sf2 = subfits[s + 1];
-          const max1 = sf1.xs[sf1.xs.length - 1];
-          const min2 = sf2.xs[0];
-          if (x > max1 && x < min2) {
-            const mid = (max1 + min2) / 2;
-            return x < mid ? sf1.ys[sf1.ys.length - 1] : sf2.ys[0];
-          }
-        }
-        return evalLinear(stateFit.xs, stateFit.ys, x);
-      }
-
-      function evalSubfit(sf, x) {
-        if (sf.type === 'natural' && sf.fit) return evalSpline(sf.fit, x);
-        if ((sf.type === 'pchip' || sf.type === 'akima') && sf.fit) return evalMonotoneCubic(sf.fit, x);
-        return evalLinear(sf.xs, sf.ys, x);
+        return { y: NaN, extrap: true, gap: false };
       }
 
       /* ============================================================
-         2. DATA PARSING — flexible column count, auto-detect states
+         2. DATA PARSING — headers, decimal commas, complex eigenvalues, column picking
          ============================================================ */
 
-      function parseData(text) {
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-        const rows = [];
-        for (const line of lines) {
-          const tokens = line.split(/[\s,;]+/).filter(Boolean);
-          if (tokens.length < 2) continue;
-          const nums = tokens.map(t => parseFloat(t));
-          if (nums.some(v => Number.isNaN(v))) continue; // header / comment row
-          const energy = nums[nums.length - 2];
-          const distance = nums[nums.length - 1];
-          if (Number.isNaN(energy) || Number.isNaN(distance)) continue;
-          rows.push({ energy, distance });
-        }
-        if (rows.length === 0) return null;
+      const NUM = '[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?';
+      const COMPLEX_RE = new RegExp('^(' + NUM + ')(' + '[+-](?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?' + ')\\*?[ij]$');
+      const NUM_RE = new RegExp('^' + NUM + '$');
 
-        const groups = new Map(); // distance -> [energies]
-        for (const r of rows) {
-          const key = r.distance.toFixed(6);
-          if (!groups.has(key)) groups.set(key, { distance: r.distance, energies: [] });
-          groups.get(key).energies.push(r.energy);
-        }
-        const distances = Array.from(groups.values())
-          .sort((a, b) => a.distance - b.distance);
-        distances.forEach(g => g.energies.sort((a, b) => a - b));
+      function parseNum(tok, decimalComma) {
+        let t = decimalComma ? tok.replace(/,/g, '.') : tok;
+        const cm = t.match(COMPLEX_RE);   // COMSOL can export eigenvalues as a+bi — keep the real part
+        if (cm) t = cm[1];
+        return NUM_RE.test(t) ? Number(t) : NaN;
+      }
 
-        const maxStates = Math.max(...distances.map(g => g.energies.length));
+      function splitHeader(line) {
+        const s = line.replace(/^[%#]+\s*/, '').trim();
+        let parts;
+        if (s.includes('\t')) parts = s.split('\t');
+        else if (s.includes(';')) parts = s.split(';');
+        else if (s.includes(',')) parts = s.split(',');
+        else parts = s.split(/\s{2,}/);
+        return parts.map(p => p.trim()).filter(Boolean);
+      }
+
+      function parseTable(text) {
+        const body = text.split(/\r?\n/).filter(l => /^\s*[+-]?[\d.,]/.test(l)).join('\n');
+        const decimalComma = /\d,\d/.test(body) && !/\d\.\d/.test(body) && /\d[\t; ]+[+-]?\d/.test(body);
+        const splitRe = decimalComma ? /[\s;]+/ : /[\s,;]+/;
+        const numRows = [];
+        let header = null, lastText = null;
+
+        for (const rawLine of text.split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          const toks = line.split(splitRe).filter(Boolean);
+          const nums = toks.map(t => parseNum(t, decimalComma));
+          if (toks.length >= 2 && nums.every(Number.isFinite)) {
+            if (!numRows.length) header = lastText;
+            numRows.push(nums);
+          } else if (!numRows.length) {
+            lastText = line;
+          }
+        }
+        if (!numRows.length) return null;
+
+        // most common column count wins (ties → wider)
+        const counts = new Map();
+        numRows.forEach(r => counts.set(r.length, (counts.get(r.length) || 0) + 1));
+        let nCols = 0, best = -1;
+        counts.forEach((c, k) => { if (c > best || (c === best && k > nCols)) { best = c; nCols = k; } });
+        const rows = numRows.filter(r => r.length === nCols);
+
+        let cols = header ? splitHeader(header) : [];
+        if (cols.length !== nCols) cols = Array.from({ length: nCols }, (_, k) => `Column ${k + 1}`);
+        return { cols, rows, decimalComma, skipped: numRows.length - rows.length };
+      }
+
+      const ENERGY_RE = /energ|eigen|valor\s*propio|freq|\(\s*m?eV\s*\)/i;
+
+      function autoColumns(cols) {
+        const n = cols.length;
+        let e = cols.findIndex(c => /energ/i.test(c));
+        if (e < 0) e = cols.findIndex(c => ENERGY_RE.test(c));
+        let x = -1;
+        for (let i = n - 1; i >= 0; i--) {
+          if (i !== e && !ENERGY_RE.test(cols[i])) { x = i; break; }
+        }
+        if (e < 0 || x < 0) { e = n - 2; x = n - 1; } // legacy layout: …, energy, distance
+        return { e, x };
+      }
+
+      function unitFromHeader(name) {
+        const m = name.match(/[(\[]\s*([^()\[\]]+?)\s*[)\]]\s*$/);
+        return m ? m[1] : null;
+      }
+
+      function buildStates(table, eCol, xCol) {
+        const groups = new Map(); // x -> { x, energies[] }
+        for (const r of table.rows) {
+          const x = r[xCol], e = r[eCol];
+          const key = String(+x.toPrecision(10));
+          if (!groups.has(key)) groups.set(key, { x, energies: [] });
+          groups.get(key).energies.push(e);
+        }
+        const xsSorted = Array.from(groups.values()).sort((a, b) => a.x - b.x);
+        xsSorted.forEach(g => g.energies.sort((a, b) => a - b));
+
+        const counts = xsSorted.map(g => g.energies.length);
+        const maxStates = Math.max(...counts);
         const states = [];
         for (let i = 0; i < maxStates; i++) {
           const points = [];
-          for (const g of distances) {
-            if (g.energies.length > i) points.push({ x: g.distance, y: g.energies[i] });
-          }
+          for (const g of xsSorted) if (g.energies.length > i) points.push({ x: g.x, y: g.energies[i] });
           states.push(points);
         }
         return {
-          rowCount: rows.length,
-          distanceCount: distances.length,
+          rowCount: table.rows.length,
+          xCount: xsSorted.length,
           states,
-          dMin: distances[0].distance,
-          dMax: distances[distances.length - 1].distance
+          uneven: counts.some(c => c !== maxStates),
+          xMin: xsSorted[0].x,
+          xMax: xsSorted[xsSorted.length - 1].x
         };
       }
 
       /* ============================================================
-         3. COLORS
+         3. COLORS / LABELS / FORMATTING
          ============================================================ */
 
       const BASE_COLORS = ['#1D5B9E', '#C8872B', '#1F8A70', '#B23A48', '#7B4B94', '#3E7CB1'];
       function colorForState(i) {
         if (i < BASE_COLORS.length) return BASE_COLORS[i];
-        const hue = (i * 47) % 360;
-        return `hsl(${hue}, 62%, 42%)`;
+        return `hsl(${(i * 47) % 360}, 62%, 42%)`;
       }
       function stateLabel(i) { return i === 0 ? 'State 1 (ground)' : `State ${i + 1}`; }
 
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function decimalSep(locale) {
+        try {
+          const p = new Intl.NumberFormat(locale || undefined).formatToParts(1.5).find(q => q.type === 'decimal');
+          return p ? p.value : '.';
+        } catch (_) { return '.'; }
+      }
+
+      function debounce(fn, ms) {
+        let t = null;
+        return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+      }
+
       /* ============================================================
-         4. APP STATE + DOM REFS
+         4. DOM REFS + APP STATE
          ============================================================ */
 
       const el = id => document.getElementById(id);
       const dataInput = el('dataInput');
-      const plotBtn = el('plotBtn');
-      const exampleBtn = el('exampleBtn');
-      const clearBtn = el('clearBtn');
+      const fileInput = el('fileInput');
       const statusLine = el('statusLine');
-      const titleInput = el('titleInput');
-      const xLabelInput = el('xLabelInput');
-      const yLabelInput = el('yLabelInput');
-      const rangeMin = el('rangeMin');
-      const rangeMax = el('rangeMax');
+      const eColSelect = el('eColSelect'), xColSelect = el('xColSelect');
+      const titleInput = el('titleInput'), xLabelInput = el('xLabelInput'), yLabelInput = el('yLabelInput');
+      const xUnitInput = el('xUnitInput'), unitSelect = el('unitSelect');
+      const rangeMin = el('rangeMin'), rangeMax = el('rangeMax'), yMin = el('yMin'), yMax = el('yMax');
       const fitMethodSelect = el('fitMethodSelect');
-      const breakToggle = el('breakToggle');
-      const breakConfigRow = el('breakConfigRow');
-      const breakThresholdSlider = el('breakThresholdSlider');
-      const breakThresholdValue = el('breakThresholdValue');
-      const simplifyToggle = el('simplifyToggle');
-      const simplifyConfigRow = el('simplifyConfigRow');
-      const simplifyTolSlider = el('simplifyTolSlider');
-      const simplifyTolValue = el('simplifyTolValue');
+      const breakToggle = el('breakToggle'), breakThresholdSlider = el('breakThresholdSlider');
+      const simplifyToggle = el('simplifyToggle'), simplifyTolSlider = el('simplifyTolSlider');
       const resSlider = el('resSlider');
-      const resValue = el('resValue');
-      const markersToggle = el('markersToggle');
-      const markerSizeSlider = el('markerSizeSlider');
-      const markerSizeValue = el('markerSizeValue');
-      const queryInput = el('queryInput');
-      const lcdReadout = el('lcdReadout');
-      const metaStates = el('metaStates');
-      const metaPoints = el('metaPoints');
-      const metaRange = el('metaRange');
-      const downloadPngBtn = el('downloadPngBtn');
+      const markersToggle = el('markersToggle'), markerSizeSlider = el('markerSizeSlider');
+      const lineWidthSlider = el('lineWidthSlider'), fontScaleSlider = el('fontScaleSlider');
+      const legendPosSelect = el('legendPosSelect'), localeSelect = el('localeSelect');
+      const expW = el('expW'), expH = el('expH'), expScale = el('expScale');
+      const queryInput = el('queryInput'), lcdReadout = el('lcdReadout');
+      const chartWrap = el('chartWrap'), hoverPanel = el('hoverPanel');
       const tblFrom = el('tblFrom'), tblTo = el('tblTo'), tblStep = el('tblStep');
-      const tblBuildBtn = el('tblBuildBtn'), tblDownloadBtn = el('tblDownloadBtn');
-      const tableScroll = el('tableScroll'), interpTable = el('interpTable');
+      const interpTable = el('interpTable'), tableScroll = el('tableScroll');
+      const tableNote = el('tableNote'), tableActions = el('tableActions');
 
-      let parsed = null;          // raw parsed states/points
-      let fittedStates = null;    // state curve fits for currently rendered chart
+      const PERSIST_IDS = ['titleInput', 'xLabelInput', 'yLabelInput', 'xUnitInput', 'unitSelect', 'rangeMin',
+        'rangeMax', 'yMin', 'yMax', 'fitMethodSelect', 'breakToggle', 'breakThresholdSlider', 'simplifyToggle',
+        'simplifyTolSlider', 'resSlider', 'markersToggle', 'markerSizeSlider', 'lineWidthSlider',
+        'fontScaleSlider', 'legendPosSelect', 'localeSelect', 'expW', 'expH', 'expScale', 'queryInput',
+        'tblFrom', 'tblTo', 'tblStep', 'eColSelect', 'xColSelect'];
+      const STORE_KEY = 'comsol-plotter:v2';
+
+      let table = null;          // parsed numeric table + column names
+      let parsed = null;         // states built from the chosen columns
+      let fittedStates = null;   // fits for the current render
+      let S = null;              // settings snapshot for the current render
       let chart = null;
-      let lastTableRows = null;
+      let hoverX = null;
+      let tableBuilt = false;
+      let lastTable = null;
+      const hiddenStates = new Set();
 
-      const EXAMPLE_DATA = `x_imp1 (nm)\tValor propio\tEnerg\u00eda propia (eV)\tDistancia entre donadores (nm)
+      const EXAMPLE_DATA = `x_imp1 (nm)\tValor propio\tEnergía propia (eV)\tDistancia entre donadores (nm)
 0.0000\t0.032082\t0.032082\t0.0000
 0.0000\t0.033634\t0.033634\t0.0000
 0.0000\t0.033635\t0.033635\t0.0000
@@ -1125,7 +1417,55 @@
 20.000\t0.036662\t0.036662\t40.000`;
 
       /* ============================================================
-         5. RENDER
+         5. SETTINGS SNAPSHOT + FORMATTERS
+         ============================================================ */
+
+      const numOrNull = v => (v === '' || v == null || Number.isNaN(parseFloat(v))) ? null : parseFloat(v);
+
+      function readSettings() {
+        const unit = unitSelect.value;
+        const locale = localeSelect.value;
+        return {
+          method: fitMethodSelect.value,
+          breakEnabled: breakToggle.checked,
+          jump: parseFloat(breakThresholdSlider.value),
+          simplify: simplifyToggle.checked,
+          simplifyTol: parseFloat(simplifyTolSlider.value),
+          resolution: parseInt(resSlider.value, 10),
+          markers: markersToggle.checked,
+          markerSize: parseFloat(markerSizeSlider.value),
+          lineWidth: parseFloat(lineWidthSlider.value),
+          fontScale: parseFloat(fontScaleSlider.value),
+          legendPos: legendPosSelect.value,
+          locale,
+          dsep: decimalSep(locale),
+          unit,
+          factor: unit === 'meV' ? 1000 : 1,
+          eDec: unit === 'meV' ? 3 : 6,
+          xUnit: xUnitInput.value.trim(),
+          title: titleInput.value.trim(),
+          xLabel: xLabelInput.value.trim(),
+          yLabel: yLabelInput.value.trim(),
+          xMin: numOrNull(rangeMin.value), xMax: numOrNull(rangeMax.value),
+          yMin: numOrNull(yMin.value), yMax: numOrNull(yMax.value)
+        };
+      }
+
+      function fmt(v, dec) {
+        if (!Number.isFinite(v)) return '—';
+        const s = v.toFixed(dec);
+        return S && S.dsep === ',' ? s.replace('.', ',') : s;
+      }
+      function fmtX(x) {
+        if (!Number.isFinite(x)) return '—';
+        const s = String(+x.toPrecision(8));
+        return S && S.dsep === ',' ? s.replace('.', ',') : s;
+      }
+      const withUnit = (s, u) => u ? `${s} ${u}` : s;
+      const fmtE = v => withUnit(fmt(v * S.factor, S.eDec), S.unit);
+
+      /* ============================================================
+         6. CHART
          ============================================================ */
 
       function setStatus(msg, isError) {
@@ -1133,10 +1473,324 @@
         statusLine.classList.toggle('error', !!isError);
       }
 
-      function currentRangeFilter(points) {
-        const lo = rangeMin.value !== '' ? parseFloat(rangeMin.value) : -Infinity;
-        const hi = rangeMax.value !== '' ? parseFloat(rangeMax.value) : Infinity;
+      function rangeFilter(points) {
+        const lo = S.xMin == null ? -Infinity : S.xMin;
+        const hi = S.xMax == null ? Infinity : S.xMax;
         return points.filter(p => p.x >= lo && p.x <= hi);
+      }
+
+      const whiteBackground = {
+        id: 'whiteBackground',
+        beforeDraw(c) {
+          const { ctx, width, height } = c;
+          ctx.save();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.restore();
+        }
+      };
+
+      // vertical crosshair + dots on every visible state, pinned query line; screen only
+      const crosshair = {
+        id: 'crosshair',
+        afterDatasetsDraw(c) {
+          if (!fittedStates) return;
+          const { ctx, chartArea: a, scales: { x: sx, y: sy } } = c;
+          const q = numOrNull(queryInput.value);
+          ctx.save();
+          if (q !== null) {
+            const qx = sx.getPixelForValue(q);
+            if (qx >= a.left && qx <= a.right) {
+              ctx.strokeStyle = 'rgba(200, 135, 43, 0.75)';
+              ctx.lineWidth = 1.25;
+              ctx.beginPath(); ctx.moveTo(qx, a.top); ctx.lineTo(qx, a.bottom); ctx.stroke();
+            }
+          }
+          if (hoverX !== null) {
+            const px = sx.getPixelForValue(hoverX);
+            ctx.strokeStyle = 'rgba(22, 32, 42, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+            ctx.setLineDash([]);
+            fittedStates.forEach((st, i) => {
+              if (hiddenStates.has(i) || !st.segs.length) return;
+              const r = evalState(st, hoverX);
+              if (r.extrap || !Number.isFinite(r.y)) return;
+              const py = sy.getPixelForValue(r.y * S.factor);
+              if (py < a.top || py > a.bottom) return;
+              ctx.beginPath();
+              ctx.arc(px, py, 4, 0, Math.PI * 2);
+              ctx.fillStyle = colorForState(i);
+              ctx.strokeStyle = '#fff';
+              ctx.lineWidth = 1.5;
+              ctx.fill(); ctx.stroke();
+            });
+          }
+          ctx.restore();
+        },
+        afterEvent(c, args) {
+          const e = args.event;
+          const a = c.chartArea;
+          const L = c.legend;
+          const inLegend = L && L.options.display && e.x >= L.left && e.x <= L.right && e.y >= L.top && e.y <= L.bottom;
+          const B = c.$legendBox;
+          const inBox = B && e.x >= B.x0 && e.x <= B.x1 && e.y >= B.y0 && e.y <= B.y1;
+          if (inBox) {
+            if (hoverX !== null) { hoverX = null; args.changed = true; hideHoverPanel(); }
+            if (e.type === 'click') {
+              const hit = B.hits.find(h => e.y >= h.y0 && e.y <= h.y1);
+              if (hit) toggleState(hit.stateIndex);
+            }
+            return;
+          }
+          const inside = !inLegend && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom;
+          if (e.type === 'mouseout' || !inside) {
+            if (hoverX !== null) { hoverX = null; args.changed = true; hideHoverPanel(); }
+            return;
+          }
+          hoverX = c.scales.x.getValueForPixel(e.x);
+          args.changed = true;
+          showHoverPanel(e.x, c);
+          if (e.type === 'click') pinQuery(hoverX);
+        }
+      };
+
+      // legend drawn inside the plot area at a chosen corner (Chart.js only supports the left edge)
+      const insideLegend = {
+        id: 'insideLegend',
+        afterDatasetsDraw(c, args, opts) {
+          c.$legendBox = null;
+          const pos = opts && opts.position;
+          if (!pos || !pos.startsWith('in-')) return;
+          const items = c.data.datasets.filter(d => !d.isAux);
+          if (!items.length) return;
+          const fs = opts.fontScale || 1;
+          const size = 12.5 * fs, pad = 8 * fs, sw = 9 * fs, gap = 7 * fs, lineH = size * 1.55, margin = 10;
+          const { ctx, chartArea: a } = c;
+          ctx.save();
+          ctx.font = `${size}px 'IBM Plex Sans', sans-serif`;
+          const textW = Math.max(...items.map(d => ctx.measureText(d.label).width));
+          const w = pad * 2 + sw + gap + textW, h = pad * 2 + lineH * items.length;
+          const x = pos.endsWith('r') ? a.right - w - margin : a.left + margin;
+          const y = pos.includes('-t') ? a.top + margin : a.bottom - h - margin;
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.strokeStyle = '#D6DEE7';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, w, h, 5); else ctx.rect(x, y, w, h);
+          ctx.fill(); ctx.stroke();
+          ctx.textBaseline = 'middle';
+          const hits = [];
+          items.forEach((d, k) => {
+            const cy = y + pad + lineH * (k + 0.5);
+            const off = hiddenStates.has(d.stateIndex);
+            ctx.globalAlpha = off ? 0.35 : 1;
+            ctx.beginPath();
+            ctx.arc(x + pad + sw / 2, cy, sw / 2, 0, Math.PI * 2);
+            ctx.fillStyle = d.borderColor;
+            ctx.fill();
+            ctx.fillStyle = '#16202A';
+            const tx = x + pad + sw + gap;
+            ctx.fillText(d.label, tx, cy);
+            if (off) {
+              ctx.fillRect(tx, cy, ctx.measureText(d.label).width, 1);
+            }
+            hits.push({ y0: cy - lineH / 2, y1: cy + lineH / 2, stateIndex: d.stateIndex });
+          });
+          ctx.restore();
+          c.$legendBox = { x0: x, x1: x + w, y0: y, y1: y + h, hits };
+        }
+      };
+
+      function toggleState(idx) {
+        if (hiddenStates.has(idx)) hiddenStates.delete(idx); else hiddenStates.add(idx);
+        renderChart();
+      }
+
+      function showHoverPanel(px, c) {
+        if (!fittedStates) return;
+        let html = `<div class="hp-x">x = ${escapeHtml(withUnit(fmtX(+hoverX.toPrecision(5)), S.xUnit))}</div>`;
+        let any = false, extrap = false;
+        fittedStates.forEach((st, i) => {
+          if (hiddenStates.has(i) || !st.segs.length) return;
+          const r = evalState(st, hoverX);
+          if (r.extrap) { extrap = true; return; }
+          any = true;
+          html += `<div class="hp-row"><span class="sw" style="background:${colorForState(i)}"></span>` +
+            `<span>${stateLabel(i)}</span><span class="hp-v">${r.gap ? '~' : ''}${escapeHtml(fmtE(r.y))}</span></div>`;
+        });
+        if (!any) html += '<div class="hp-foot">outside the data range</div>';
+        else html += `<div class="hp-foot">${extrap ? 'some states have no data here · ' : ''}click to pin</div>`;
+        hoverPanel.innerHTML = html;
+        hoverPanel.style.display = 'block';
+        const a = c.chartArea;
+        const w = hoverPanel.offsetWidth;
+        let left = px + 14;
+        if (left + w > a.right) left = px - 14 - w;
+        hoverPanel.style.left = Math.max(a.left, left) + 'px';
+        hoverPanel.style.top = (a.top + 6) + 'px';
+      }
+
+      function hideHoverPanel() { hoverPanel.style.display = 'none'; }
+
+      function pinQuery(x) {
+        if (!parsed) return;
+        const span = Math.max(parsed.xMax - parsed.xMin, 1e-12);
+        const dec = Math.max(0, Math.min(8, Math.ceil(-Math.log10(span / 2000))));
+        queryInput.value = x.toFixed(dec);
+        renderChart();
+        saveSoon();
+      }
+
+      function buildDatasets(forExport) {
+        const datasets = [];
+        parsed.states.forEach((rawPoints, i) => {
+          const st = fittedStates[i];
+          if (!st.xs.length) return;
+          if (forExport && hiddenStates.has(i)) return;
+          const color = colorForState(i);
+          const hidden = hiddenStates.has(i);
+
+          const curve = [];
+          st.segs.forEach((seg, k) => {
+            const n = seg.xs.length;
+            if (n >= 2) {
+              const x0 = seg.xs[0], x1 = seg.xs[n - 1];
+              const steps = Math.max((n - 1) * S.resolution, 2);
+              for (let s = 0; s <= steps; s++) {
+                const x = x0 + (x1 - x0) * (s / steps);
+                curve.push({ x, y: seg.fn.f(x) * S.factor });
+              }
+            } else {
+              curve.push({ x: seg.xs[0], y: seg.ys[0] * S.factor });
+            }
+            // a null y breaks the line across a detected jump
+            if (k < st.segs.length - 1) curve.push({ x: seg.xs[n - 1], y: null });
+          });
+
+          datasets.push({
+            label: stateLabel(i),
+            stateIndex: i,
+            data: curve,
+            borderColor: color,
+            backgroundColor: color,
+            borderWidth: S.lineWidth,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            tension: 0,
+            fill: false,
+            spanGaps: false,
+            hidden,
+            order: 2
+          });
+
+          datasets.push({
+            label: stateLabel(i) + ' (data)',
+            stateIndex: i,
+            isAux: true,
+            data: rangeFilter(rawPoints).map(p => ({ x: p.x, y: p.y * S.factor })),
+            borderColor: color,
+            backgroundColor: color,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: color,
+            pointBorderWidth: 1.6,
+            pointRadius: S.markers ? S.markerSize : 0,
+            pointHoverRadius: S.markers ? S.markerSize + 1.5 : 0,
+            showLine: false,
+            hidden,
+            order: 1
+          });
+        });
+
+        const q = numOrNull(queryInput.value);
+        if (!forExport && q !== null) {
+          const qpoints = [];
+          fittedStates.forEach((st, i) => {
+            if (hiddenStates.has(i) || !st.segs.length) return;
+            const r = evalState(st, q);
+            if (Number.isFinite(r.y)) qpoints.push({ x: q, y: r.y * S.factor });
+          });
+          datasets.push({
+            label: 'Query',
+            isAux: true,
+            data: qpoints,
+            showLine: false,
+            pointStyle: 'rectRot',
+            pointRadius: 7,
+            pointHoverRadius: 7,
+            pointBorderWidth: 2,
+            pointBorderColor: '#16202A',
+            pointBackgroundColor: '#F6C453',
+            order: 0
+          });
+        }
+        return datasets;
+      }
+
+      function buildOptions(forExport, widthPx) {
+        const fs = S.fontScale;
+        let legendPos = S.legendPos;
+        if (!forExport && legendPos === 'right' && widthPx < 600) legendPos = 'bottom';
+        const inside = legendPos.startsWith('in-');
+        const axisTitle = { family: "'IBM Plex Sans', sans-serif", size: 13 * fs, weight: '600' };
+        const tickFont = { family: "'IBM Plex Mono', monospace", size: 11 * fs };
+
+        return {
+          responsive: !forExport,
+          maintainAspectRatio: false,
+          animation: false,
+          locale: S.locale || undefined,
+          interaction: { mode: 'nearest', intersect: true },
+          layout: { padding: { top: 4, right: 12, bottom: 4, left: 4 } },
+          scales: {
+            x: {
+              type: 'linear',
+              min: S.xMin ?? undefined,
+              max: S.xMax ?? undefined,
+              title: { display: !!S.xLabel, text: S.xLabel, font: axisTitle, color: '#16202A' },
+              grid: { color: 'rgba(22,32,42,0.06)' },
+              border: { color: 'rgba(22,32,42,0.35)' },
+              ticks: { font: tickFont, color: '#5B6B7A' }
+            },
+            y: {
+              min: S.yMin ?? undefined,
+              max: S.yMax ?? undefined,
+              title: { display: !!S.yLabel, text: S.yLabel, font: axisTitle, color: '#16202A' },
+              grid: { color: 'rgba(22,32,42,0.06)' },
+              border: { color: 'rgba(22,32,42,0.35)' },
+              ticks: { font: tickFont, color: '#5B6B7A' }
+            }
+          },
+          plugins: {
+            title: {
+              display: !!S.title,
+              text: S.title,
+              font: { family: "'IBM Plex Mono', monospace", size: 16 * fs, weight: '700' },
+              color: '#16202A',
+              padding: { bottom: 14 * fs }
+            },
+            legend: {
+              display: legendPos !== 'none' && !inside,
+              position: (legendPos === 'none' || inside) ? 'right' : legendPos,
+              labels: {
+                filter: (item, data) => !data.datasets[item.datasetIndex].isAux,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                boxWidth: 9 * fs,
+                boxHeight: 9 * fs,
+                padding: 12 * fs,
+                font: { family: "'IBM Plex Sans', sans-serif", size: 12.5 * fs },
+                color: '#16202A'
+              },
+              onClick: forExport ? undefined : (evt, item, legend) => {
+                toggleState(legend.chart.data.datasets[item.datasetIndex].stateIndex);
+              }
+            },
+            insideLegend: { position: inside ? legendPos : null, fontScale: fs },
+            tooltip: { enabled: false }
+          }
+        };
       }
 
       function renderChart() {
@@ -1145,300 +1799,403 @@
           setStatus('Chart engine still loading — try again in a second.', true);
           return;
         }
-
-        const fitMethod = fitMethodSelect.value;
-        const breakEnabled = breakToggle.checked;
-        const jumpThreshold = parseFloat(breakThresholdSlider.value);
-        const simplifyEnabled = simplifyToggle.checked;
-        const simplifyTol = parseFloat(simplifyTolSlider.value);
-        const resolution = parseInt(resSlider.value, 10);
-        const showMarkers = markersToggle.checked;
-        const markerSize = parseFloat(markerSizeSlider.value);
-        const datasets = [];
-        fittedStates = [];
-
-        parsed.states.forEach((rawPoints, i) => {
-          const points = currentRangeFilter(rawPoints);
-          const rawXs = points.map(p => p.x);
-          const rawYs = points.map(p => p.y);
-          const color = colorForState(i);
-
-          const stateFit = fitStateCurve(rawXs, rawYs, fitMethod, breakEnabled, jumpThreshold, simplifyEnabled, simplifyTol);
-          fittedStates.push(stateFit);
-
-          if (stateFit.xs.length > 0) {
-            // Generate continuous sampled curves per subfit
-            const curveData = [];
-            stateFit.subfits.forEach((sf, sfIdx) => {
-              if (sf.xs.length >= 2) {
-                const sMin = sf.xs[0];
-                const sMax = sf.xs[sf.xs.length - 1];
-                const numSteps = Math.max((sf.xs.length - 1) * resolution, 2);
-                for (let s = 0; s <= numSteps; s++) {
-                  const x = sMin + (sMax - sMin) * (s / numSteps);
-                  const y = evalSubfit(sf, x);
-                  curveData.push({ x, y });
-                }
-                if (sfIdx < stateFit.subfits.length - 1) {
-                  // Disconnect lines visually across detected jumps in Chart.js
-                  curveData.push({ x: NaN, y: NaN });
-                }
-              } else if (sf.xs.length === 1) {
-                curveData.push({ x: sf.xs[0], y: sf.ys[0] });
-              }
-            });
-
-            datasets.push({
-              label: stateLabel(i),
-              data: curveData,
-              borderColor: color,
-              backgroundColor: color,
-              borderWidth: 2.4,
-              pointRadius: 0,
-              tension: 0,
-              fill: false,
-              spanGaps: false,
-              order: 2
-            });
-
-            datasets.push({
-              label: stateLabel(i) + ' (data)',
-              data: points,
-              borderColor: color,
-              pointBackgroundColor: '#fff',
-              pointBorderColor: color,
-              pointBorderWidth: markerSize > 0 ? 1.6 : 0,
-              pointRadius: showMarkers ? markerSize : 0,
-              pointHoverRadius: showMarkers ? Math.max(markerSize + 1, 3) : 3,
-              showLine: false,
-              hideInLegend: true,
-              order: 1
-            });
-          }
+        S = readSettings();
+        fittedStates = parsed.states.map(pts => {
+          const f = rangeFilter(pts);
+          return fitStateCurve(f.map(p => p.x), f.map(p => p.y), S);
         });
 
-        // interpolation query marker
-        const q = queryInput.value !== '' ? parseFloat(queryInput.value) : null;
-        if (q !== null && !Number.isNaN(q) && fittedStates.some(s => s.xs.length > 0)) {
-          const qpoints = fittedStates
-            .filter(s => s.xs.length > 0)
-            .map(s => ({ x: q, y: evalStateCurve(s, q) }));
-          datasets.push({
-            label: 'Query',
-            data: qpoints,
-            showLine: false,
-            pointStyle: 'rectRot',
-            pointRadius: 7,
-            pointBorderWidth: 2,
-            pointBorderColor: '#16202A',
-            pointBackgroundColor: '#F6C453',
-            hideInLegend: true,
-            order: 0
+        const datasets = buildDatasets(false);
+        const options = buildOptions(false, chartWrap.clientWidth);
+        if (chart) {
+          chart.data.datasets = datasets;
+          chart.options = options;
+          chart.update('none');
+        } else {
+          chart = new Chart(el('chartCanvas'), {
+            type: 'line', data: { datasets }, options, plugins: [whiteBackground, crosshair, insideLegend]
           });
         }
-
-        const ctx = el('chartCanvas').getContext('2d');
-        if (chart) chart.destroy();
-        chart = new Chart(ctx, {
-          type: 'line',
-          data: { datasets },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 350 },
-            interaction: { mode: 'nearest', intersect: false },
-            scales: {
-              x: {
-                type: 'linear',
-                title: { display: true, text: xLabelInput.value || 'Distance', font: { family: "'IBM Plex Sans'", size: 13, weight: '600' }, color: '#16202A' },
-                grid: { color: 'rgba(22,32,42,0.06)' },
-                ticks: { font: { family: "'IBM Plex Mono'", size: 11 }, color: '#5B6B7A' }
-              },
-              y: {
-                title: { display: true, text: yLabelInput.value || 'Energy', font: { family: "'IBM Plex Sans'", size: 13, weight: '600' }, color: '#16202A' },
-                grid: { color: 'rgba(22,32,42,0.06)' },
-                ticks: { font: { family: "'IBM Plex Mono'", size: 11 }, color: '#5B6B7A' }
-              }
-            },
-            plugins: {
-              title: {
-                display: true,
-                text: titleInput.value || 'Energy vs. Distance',
-                font: { family: "'IBM Plex Mono'", size: 16, weight: '700' },
-                color: '#16202A',
-                padding: { bottom: 14 }
-              },
-              legend: {
-                position: 'right',
-                labels: {
-                  filter: (item, data) => !data.datasets[item.datasetIndex].hideInLegend,
-                  usePointStyle: true,
-                  font: { family: "'IBM Plex Sans'", size: 12.5 },
-                  color: '#16202A'
-                }
-              },
-              tooltip: {
-                titleFont: { family: "'IBM Plex Mono'" },
-                bodyFont: { family: "'IBM Plex Mono'" },
-                callbacks: {
-                  label: ctx => {
-                    const dsLabel = ctx.dataset.label.replace(' (data)', '');
-                    return `${dsLabel}: ${ctx.parsed.y.toFixed(6)} eV @ ${ctx.parsed.x.toFixed(3)} nm`;
-                  }
-                }
-              }
-            }
-          }
-        });
-
-        updateLcd(q);
+        updateMeta();
+        updateLcd();
+        if (tableBuilt) buildTable(true);
       }
 
-      function updateLcd(q) {
-        if (!fittedStates || q === null || Number.isNaN(q)) {
-          lcdReadout.innerHTML = '<div class="lcd-empty">Plot data, then enter a distance above.</div>';
-          return;
-        }
-        let html = `<div class="lcd-row"><span>distance</span><span class="val">${q} nm</span></div>`;
-        fittedStates.forEach((s, i) => {
-          if (s.xs.length === 0) return;
-          const val = evalStateCurve(s, q);
-          html += `<div class="lcd-row"><span>${stateLabel(i)}</span><span class="val">${val.toFixed(6)} eV</span></div>`;
+      function updateMeta() {
+        el('metaStates').textContent = parsed.states.length;
+        el('metaPoints').textContent = parsed.rowCount;
+        el('metaRange').textContent = withUnit(`${fmtX(parsed.xMin)} – ${fmtX(parsed.xMax)}`, S.xUnit);
+      }
+
+      function resetMeta() {
+        ['metaStates', 'metaPoints', 'metaRange'].forEach(id => { el(id).textContent = '—'; });
+      }
+
+      const LCD_EMPTY = '<div class="lcd-empty">Plot data, then enter an x value above (or click the plot).</div>';
+
+      function updateLcd() {
+        const q = numOrNull(queryInput.value);
+        if (!fittedStates || q === null) { lcdReadout.innerHTML = LCD_EMPTY; return; }
+
+        const ground = evalState(fittedStates[0], q);
+        let html = `<div class="lcd-row head"><span>x = ${escapeHtml(withUnit(fmtX(q), S.xUnit))}</span>` +
+          `<span>E (${S.unit})</span><span>ΔE₁ (meV)</span></div>`;
+        let extrap = false, gap = false;
+        fittedStates.forEach((st, i) => {
+          if (!st.segs.length) return;
+          const r = evalState(st, q);
+          extrap = extrap || r.extrap;
+          gap = gap || r.gap;
+          const mark = r.extrap ? '*' : (r.gap ? '~' : '');
+          const dE = i === 0 ? '' : fmt((r.y - ground.y) * 1000, 3);
+          html += `<div class="lcd-row${hiddenStates.has(i) ? ' dim' : ''}"><span>${stateLabel(i)}</span>` +
+            `<span class="val">${mark}${fmt(r.y * S.factor, S.eDec)}</span><span class="dval">${dE}</span></div>`;
         });
+        if (extrap) html += '<div class="lcd-warn">* extrapolated (linear) beyond the data — treat with care</div>';
+        if (gap) html += '<div class="lcd-warn">~ inside a detected jump — nearest side shown</div>';
         lcdReadout.innerHTML = html;
       }
 
-      /* ============================================================
-         6. EVENTS
-         ============================================================ */
+      /* ---------- export ---------- */
+      async function renderExport() {
+        if (!chart || !parsed) return null;
+        if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) { } }
+        const W = Math.min(4000, Math.max(300, parseInt(expW.value, 10) || 1100));
+        const H = Math.min(4000, Math.max(200, parseInt(expH.value, 10) || 580));
+        const scale = parseFloat(expScale.value) || 2;
 
-      function doParseAndPlot() {
-        const result = parseData(dataInput.value);
-        if (!result) {
-          parsed = null;
-          setStatus('No valid numeric rows found. Check the data format.', true);
-          return;
-        }
-        parsed = result;
-        metaStates.textContent = result.states.length;
-        metaPoints.textContent = result.rowCount;
-        metaRange.textContent = `${result.dMin} – ${result.dMax} nm`;
-        rangeMin.value = result.dMin;
-        rangeMax.value = result.dMax;
-        tblFrom.value = result.dMin;
-        tblTo.value = result.dMax;
-        setStatus(`Parsed ${result.rowCount} rows → ${result.states.length} state(s) across ${result.distanceCount} distance(s).`, false);
-        renderChart();
+        const holder = document.createElement('div');
+        holder.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;`;
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+        holder.appendChild(canvas);
+        document.body.appendChild(holder);
+
+        const options = buildOptions(true, W);
+        options.devicePixelRatio = scale;
+        const exp = new Chart(canvas, {
+          type: 'line', data: { datasets: buildDatasets(true) }, options, plugins: [whiteBackground, insideLegend]
+        });
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        exp.destroy();
+        holder.remove();
+        return blob;
       }
 
-      plotBtn.addEventListener('click', doParseAndPlot);
-      exampleBtn.addEventListener('click', () => { dataInput.value = EXAMPLE_DATA; doParseAndPlot(); });
-      clearBtn.addEventListener('click', () => {
-        dataInput.value = '';
-        parsed = null; fittedStates = null;
-        if (chart) { chart.destroy(); chart = null; }
-        metaStates.textContent = metaPoints.textContent = metaRange.textContent = '—';
-        setStatus('Waiting for data…', false);
-        lcdReadout.innerHTML = '<div class="lcd-empty">Plot data, then enter a distance above.</div>';
-      });
+      function fileBase() {
+        const t = (titleInput.value || 'energy_chart').trim();
+        return t.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') || 'energy_chart';
+      }
 
-      [titleInput, xLabelInput, yLabelInput, rangeMin, rangeMax].forEach(input => {
-        input.addEventListener('input', () => { if (parsed) renderChart(); });
-      });
-
-      fitMethodSelect.addEventListener('change', () => { if (parsed) renderChart(); });
-      breakToggle.addEventListener('change', () => {
-        breakConfigRow.style.display = breakToggle.checked ? 'block' : 'none';
-        if (parsed) renderChart();
-      });
-      breakThresholdSlider.addEventListener('input', () => {
-        breakThresholdValue.textContent = parseFloat(breakThresholdSlider.value).toFixed(4);
-        if (parsed) renderChart();
-      });
-      simplifyToggle.addEventListener('change', () => {
-        simplifyConfigRow.style.display = simplifyToggle.checked ? 'block' : 'none';
-        if (parsed) renderChart();
-      });
-      simplifyTolSlider.addEventListener('input', () => {
-        simplifyTolValue.textContent = parseFloat(simplifyTolSlider.value).toFixed(4);
-        if (parsed) renderChart();
-      });
-
-      resSlider.addEventListener('input', () => {
-        resValue.textContent = resSlider.value;
-        if (parsed) renderChart();
-      });
-      markersToggle.addEventListener('change', () => {
-        markerSizeSlider.disabled = !markersToggle.checked;
-        if (parsed) renderChart();
-      });
-      markerSizeSlider.addEventListener('input', () => {
-        markerSizeValue.textContent = markerSizeSlider.value;
-        if (parsed) renderChart();
-      });
-      queryInput.addEventListener('input', () => { if (parsed) renderChart(); });
-
-      downloadPngBtn.addEventListener('click', () => {
-        if (!chart) return;
-        const a = document.createElement('a');
-        a.href = chart.toBase64Image();
-        a.download = (titleInput.value || 'energy_chart').replace(/\s+/g, '_') + '.png';
-        a.click();
-      });
-
-      /* ---------- interpolation table ---------- */
-      tblBuildBtn.addEventListener('click', () => {
-        if (!fittedStates) { setStatus('Plot data first before building a table.', true); return; }
-        const from = parseFloat(tblFrom.value);
-        const to = parseFloat(tblTo.value);
-        const step = parseFloat(tblStep.value);
-        if ([from, to, step].some(Number.isNaN) || step <= 0 || to < from) {
-          setStatus('Check the From / To / Step values for the table.', true);
-          return;
-        }
-        const xs = [];
-        for (let x = from; x <= to + 1e-9; x += step) xs.push(parseFloat(x.toFixed(6)));
-
-        const activeStates = fittedStates.map((s, i) => ({ s, i })).filter(o => o.s.xs.length > 0);
-        let thead = '<tr><th>Distance (nm)</th>' + activeStates.map(o => `<th>${stateLabel(o.i)} (eV)</th>`).join('') + '</tr>';
-        let tbody = '';
-        const rows = [];
-        xs.forEach(x => {
-          const rowVals = activeStates.map(o => evalStateCurve(o.s, x));
-          rows.push([x, ...rowVals]);
-          tbody += `<tr><td>${x}</td>${rowVals.map(v => `<td>${v.toFixed(6)}</td>`).join('')}</tr>`;
-        });
-        interpTable.innerHTML = `<thead>${thead}</thead><tbody>${tbody}</tbody>`;
-        tableScroll.style.display = 'block';
-        tblDownloadBtn.style.display = 'inline-block';
-        lastTableRows = { header: ['Distance (nm)', ...activeStates.map(o => stateLabel(o.i) + ' (eV)')], rows };
-      });
-
-      tblDownloadBtn.addEventListener('click', () => {
-        if (!lastTableRows) return;
-        let csv = lastTableRows.header.join(',') + '\n';
-        lastTableRows.rows.forEach(r => { csv += r.map(v => typeof v === 'number' ? v : v).join(',') + '\n'; });
-        const blob = new Blob([csv], { type: 'text/csv' });
+      function downloadBlob(blob, name) {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'interpolated_energies.csv';
+        a.download = name;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+
+      el('downloadPngBtn').addEventListener('click', async () => {
+        const blob = await renderExport();
+        if (!blob) { setStatus('Plot data first.', true); return; }
+        downloadBlob(blob, fileBase() + '.png');
+      });
+
+      const copyPngBtn = el('copyPngBtn');
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) copyPngBtn.hidden = false;
+      copyPngBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderExport() })]);
+          flash(copyPngBtn, 'Copied ✓');
+        } catch (err) {
+          setStatus('Could not copy the image here — use Download PNG instead.', true);
+        }
+      });
+
+      function flash(btn, text) {
+        const old = btn.textContent;
+        btn.textContent = text;
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      }
+
+      /* ============================================================
+         7. DATA LOADING
+         ============================================================ */
+
+      function fillColumnSelect(select, cols, autoIdx, keep) {
+        select.innerHTML = '';
+        const auto = document.createElement('option');
+        auto.value = 'auto';
+        auto.textContent = `Auto · ${cols[autoIdx]}`;
+        select.appendChild(auto);
+        cols.forEach((c, k) => {
+          const o = document.createElement('option');
+          o.value = String(k);
+          o.textContent = `${k + 1}: ${c}`;
+          select.appendChild(o);
+        });
+        select.value = (keep !== 'auto' && keep != null && +keep < cols.length) ? keep : 'auto';
+      }
+
+      // opts.fresh: brand-new data (file/example/paste) → reset ranges and pick up the x unit from the header
+      function loadData(opts) {
+        opts = opts || {};
+        const prev = parsed;
+        const prevCols = table ? table.cols.join('\u0001') : null;
+        table = parseTable(dataInput.value);
+        if (!table) {
+          parsed = null; fittedStates = null;
+          if (chart) { chart.destroy(); chart = null; }
+          resetMeta();
+          lcdReadout.innerHTML = LCD_EMPTY;
+          setStatus(dataInput.value.trim() ? 'No numeric rows found. Check the data format.' : 'Waiting for data…',
+            !!dataInput.value.trim());
+          return;
+        }
+        const auto = autoColumns(table.cols);
+        const sameCols = prevCols === table.cols.join('\u0001');
+        const keepE = opts.eCol ?? (sameCols ? eColSelect.value : 'auto');
+        const keepX = opts.xCol ?? (sameCols ? xColSelect.value : 'auto');
+        fillColumnSelect(eColSelect, table.cols, auto.e, keepE);
+        fillColumnSelect(xColSelect, table.cols, auto.x, keepX);
+        const eCol = eColSelect.value === 'auto' ? auto.e : +eColSelect.value;
+        const xCol = xColSelect.value === 'auto' ? auto.x : +xColSelect.value;
+        if (eCol === xCol) { setStatus('Energy and x must be different columns.', true); return; }
+
+        parsed = buildStates(table, eCol, xCol);
+        const extentChanged = !prev || prev.xMin !== parsed.xMin || prev.xMax !== parsed.xMax;
+        if (!opts.restoring && (opts.fresh || extentChanged)) {
+          rangeMin.value = parsed.xMin; rangeMax.value = parsed.xMax;
+          tblFrom.value = parsed.xMin; tblTo.value = parsed.xMax;
+          hiddenStates.clear();
+        }
+        if (!opts.restoring && (opts.fresh || !sameCols || opts.columnChanged)) {
+          const u = unitFromHeader(table.cols[xCol]);
+          if (u) xUnitInput.value = u;
+        }
+
+        let msg = `Parsed ${parsed.rowCount} rows → ${parsed.states.length} state(s) × ${parsed.xCount} x-values. ` +
+          `Energy: “${table.cols[eCol]}”, x: “${table.cols[xCol]}”.`;
+        if (table.decimalComma) msg += ' Decimal commas detected.';
+        if (table.skipped) msg += ` ${table.skipped} row(s) with a different column count skipped.`;
+        if (parsed.uneven) msg += ' Some x-values have fewer eigenvalues — the higher states have gaps there.';
+        setStatus(msg, false);
+        renderChart();
+        saveSoon();
+      }
+
+      function readFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { dataInput.value = String(reader.result); loadData({ fresh: true }); };
+        reader.onerror = () => setStatus(`Could not read ${file.name}.`, true);
+        reader.readAsText(file);
+      }
+
+      /* ============================================================
+         8. TABLE
+         ============================================================ */
+
+      function buildTable(silent) {
+        if (!fittedStates) { if (!silent) setStatus('Plot data first before building a table.', true); return; }
+        const from = parseFloat(tblFrom.value), to = parseFloat(tblTo.value), step = parseFloat(tblStep.value);
+        if ([from, to, step].some(Number.isNaN) || step <= 0 || to < from) {
+          if (!silent) setStatus('Check the From / To / Step values for the table.', true);
+          return;
+        }
+        const count = Math.floor((to - from) / step + 1e-9) + 1;
+        if (count > 20000) {
+          if (!silent) setStatus(`That would be ${count} rows — use a larger step (max 20 000 rows).`, true);
+          return;
+        }
+
+        const active = fittedStates.map((s, i) => ({ s, i })).filter(o => o.s.segs.length);
+        const xHead = S.xLabel || withUnit('x', S.xUnit && `(${S.xUnit})`);
+        const header = [xHead, ...active.map(o => `${stateLabel(o.i)} (${S.unit})`)];
+        const rows = [];
+        let anyExtrap = false;
+        let body = '';
+        for (let k = 0; k < count; k++) {
+          const x = +(from + k * step).toFixed(10);
+          const vals = active.map(o => evalState(o.s, x));
+          rows.push([x, ...vals.map(r => r.y * S.factor)]);
+          body += `<tr><td>${fmtX(x)}</td>` + vals.map(r => {
+            anyExtrap = anyExtrap || r.extrap;
+            return `<td${r.extrap ? ' class="extrap" title="extrapolated"' : ''}>${fmt(r.y * S.factor, S.eDec)}</td>`;
+          }).join('') + '</tr>';
+        }
+        interpTable.innerHTML = `<thead><tr>${header.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>` +
+          `<tbody>${body}</tbody>`;
+        tableScroll.hidden = false;
+        tableActions.hidden = false;
+        tableNote.hidden = !anyExtrap;
+        tableNote.textContent = 'Italic values are extrapolated beyond the data.';
+        tableBuilt = true;
+        lastTable = { header, rows };
+      }
+
+      el('tblBuildBtn').addEventListener('click', () => { buildTable(false); saveSoon(); });
+
+      el('tblDownloadBtn').addEventListener('click', () => {
+        if (!lastTable) return;
+        const q = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        let csv = lastTable.header.map(q).join(',') + '\n';
+        lastTable.rows.forEach(r => { csv += r.map(v => Number.isFinite(v) ? String(v) : '').join(',') + '\n'; });
+        downloadBlob(new Blob([csv], { type: 'text/csv' }), 'interpolated_energies.csv');
+      });
+
+      el('tblCopyBtn').addEventListener('click', async () => {
+        if (!lastTable) return;
+        const conv = v => {
+          if (!Number.isFinite(v)) return '';
+          const s = String(v);
+          return S.dsep === ',' ? s.replace('.', ',') : s;
+        };
+        const tsv = [lastTable.header.join('\t'), ...lastTable.rows.map(r => r.map(conv).join('\t'))].join('\n');
+        try {
+          await navigator.clipboard.writeText(tsv);
+          flash(el('tblCopyBtn'), 'Copied ✓');
+        } catch (_) {
+          setStatus('Clipboard is blocked here — use Download CSV instead.', true);
+        }
+      });
+
+      /* ============================================================
+         9. PERSISTENCE
+         ============================================================ */
+
+      function saveState() {
+        try {
+          const fields = {};
+          PERSIST_IDS.forEach(id => {
+            const e = el(id);
+            fields[id] = e.type === 'checkbox' ? e.checked : e.value;
+          });
+          localStorage.setItem(STORE_KEY, JSON.stringify({ data: dataInput.value, fields, tableBuilt }));
+        } catch (_) { /* storage unavailable or full — not critical */ }
+      }
+      const saveSoon = debounce(saveState, 400);
+
+      function loadSaved() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { return null; }
+      }
+
+      function applySavedFields(fields) {
+        PERSIST_IDS.forEach(id => {
+          if (!(id in fields) || id === 'eColSelect' || id === 'xColSelect') return;
+          const e = el(id);
+          if (e.type === 'checkbox') e.checked = !!fields[id];
+          else if (e.tagName !== 'SELECT' || Array.from(e.options).some(o => o.value === fields[id])) e.value = fields[id];
+        });
+      }
+
+      el('resetBtn').addEventListener('click', () => {
+        if (!confirm('Forget the saved data and settings and reload the page?')) return;
+        try { localStorage.removeItem(STORE_KEY); } catch (_) { }
+        location.reload();
+      });
+
+      /* ============================================================
+         10. EVENTS
+         ============================================================ */
+
+      function syncControls() {
+        el('breakThresholdValue').textContent = parseFloat(breakThresholdSlider.value).toFixed(4);
+        el('simplifyTolValue').textContent = parseFloat(simplifyTolSlider.value).toFixed(4);
+        el('resValue').textContent = resSlider.value;
+        el('markerSizeValue').textContent = markerSizeSlider.value;
+        el('lineWidthValue').textContent = parseFloat(lineWidthSlider.value).toFixed(1);
+        el('fontScaleValue').textContent = Math.round(parseFloat(fontScaleSlider.value) * 100);
+        el('breakConfigRow').style.display = breakToggle.checked ? 'block' : 'none';
+        el('simplifyConfigRow').style.display = simplifyToggle.checked ? 'block' : 'none';
+        markerSizeSlider.disabled = !markersToggle.checked;
+      }
+
+      function onSettingChange() {
+        syncControls();
+        if (parsed) renderChart();
+        saveSoon();
+      }
+
+      [titleInput, xLabelInput, yLabelInput, xUnitInput, rangeMin, rangeMax, yMin, yMax, queryInput,
+        breakThresholdSlider, simplifyTolSlider, resSlider, markerSizeSlider, lineWidthSlider, fontScaleSlider,
+        expW, expH].forEach(inp => inp.addEventListener('input', onSettingChange));
+      [fitMethodSelect, breakToggle, simplifyToggle, markersToggle, legendPosSelect, localeSelect, expScale]
+        .forEach(inp => inp.addEventListener('change', onSettingChange));
+      [tblFrom, tblTo, tblStep].forEach(inp => inp.addEventListener('input', () => {
+        if (tableBuilt) buildTable(true);
+        saveSoon();
+      }));
+
+      unitSelect.addEventListener('change', () => {
+        // keep the y label's unit in step with the display unit
+        yLabelInput.value = yLabelInput.value.replace(/\(\s*m?eV\s*\)/, `(${unitSelect.value})`);
+        onSettingChange();
+      });
+
+      [eColSelect, xColSelect].forEach(sel => sel.addEventListener('change', () => loadData({ columnChanged: true })));
+
+      el('plotBtn').addEventListener('click', () => loadData({ fresh: true }));
+      el('exampleBtn').addEventListener('click', () => { dataInput.value = EXAMPLE_DATA; loadData({ fresh: true }); });
+      el('clearBtn').addEventListener('click', () => {
+        dataInput.value = '';
+        table = null;
+        tableBuilt = false;
+        tableScroll.hidden = tableActions.hidden = tableNote.hidden = true;
+        loadData();
+        saveSoon();
+        dataInput.focus();
+      });
+      el('openFileBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => { readFile(fileInput.files[0]); fileInput.value = ''; });
+
+      const reparseSoon = debounce(() => loadData(), 500);
+      dataInput.addEventListener('input', reparseSoon);
+      dataInput.addEventListener('paste', () => setTimeout(() => loadData({ fresh: true }), 0));
+
+      ['dragenter', 'dragover'].forEach(t => dataInput.addEventListener(t, e => {
+        e.preventDefault();
+        dataInput.classList.add('drag-over');
+      }));
+      ['dragleave', 'drop'].forEach(t => dataInput.addEventListener(t, () => dataInput.classList.remove('drag-over')));
+      dataInput.addEventListener('drop', e => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) { e.preventDefault(); readFile(file); }
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { if (parsed) renderChart(); }, 150);
       });
 
       /* ---------- init (wait for Chart.js, in case a CDN is briefly slow) ---------- */
       function whenChartReady(cb, attempts) {
         attempts = attempts || 0;
         if (typeof window.Chart !== 'undefined') { cb(); return; }
-        if (attempts > 100) {
+        if (attempts > 120) {
           setStatus('Could not load the charting library. Check your connection and reload the page.', true);
           return;
         }
         setTimeout(() => whenChartReady(cb, attempts + 1), 50);
       }
 
-      dataInput.value = EXAMPLE_DATA;
+      const saved = loadSaved();
+      if (saved && saved.fields) applySavedFields(saved.fields);
+      syncControls();
+      dataInput.value = saved && typeof saved.data === 'string' ? saved.data : EXAMPLE_DATA;
       setStatus('Loading chart engine…', false);
-      whenChartReady(doParseAndPlot);
+      whenChartReady(() => {
+        if (saved && saved.fields) {
+          loadData({ restoring: true, eCol: saved.fields.eColSelect, xCol: saved.fields.xColSelect });
+          if (saved.tableBuilt && parsed) buildTable(true);
+        } else {
+          loadData({ fresh: true });
+        }
+      });
 
     })();
   </script>

@@ -1,0 +1,252 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{geometry}
+\geometry{top=2cm, bottom=2cm, left=2cm, right=2cm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+\setlength{\headheight}{14.5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small \textbf{Densidades $|\psi|^2$ en Anillos Concéntricos}}
+\lhead{\small Mecánica Cuántica Avanzada -- UNAL}
+\cfoot{\thepage}
+
+\title{\LARGE \textbf{Análisis de Densidades de Probabilidad $|\psi|^2$ y Niveles de Energía en Geometría de Anillos Concéntricos}\\[0.3em]
+\large Barrido Paramétrico de Distancia entre Donadores en COMSOL}
+\author{\textbf{Mateo Quiceno Zapata}\\[0.3em]
+\small Proyecto de Mecánica Cuántica Avanzada\\
+\small Universidad Nacional de Colombia (UNAL)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este documento presenta el análisis de los estados de mínima energía (estado fundamental) obtenidos mediante un barrido paramétrico en COMSOL para un sistema cuántico tridimensional de dos donadores (protones) situados en un potencial con dos anillos concéntricos ($V=0$ en las regiones permitidas) separados por barreras de potencial ($V=228\text{meV}$). Se muestra la relación entre la energía propia y la distancia de separación entre donadores $d$, destacando los estados clave correspondientes a la carpeta \texttt{phi\_squared\_no\_deformation} ($d = 14.2$, $18.2$, $34.2$, $40.2$ y $46.2\text{ nm}$). Para mejorar la legibilidad y resolución visual, cada sección presenta los cortes de potencial ($XY$ y $XZ$) agrupados en una fila horizontal y la densidad de probabilidad $|\psi|^2$ destacada a mayor tamaño en un renglón independiente.
+\end{abstract}
+
+\vspace{0.5em}
+\hrulefill
+\vspace{1em} 
+
+\section{Introducción y Descripción del Sistema}
+
+El sistema físico modelado en COMSOL consiste en dos donadores (protones) simétricamente distribuidos que se alejan progresivamente desde el centro. El potencial de confinamiento del semiconductor presenta una estructura geométrica de dos anillos concéntricos donde el potencial es nulo ($V = 0$), separados por regiones con barreras de potencial elevadas($V = 228\text{ meV}$). En el centro del sistema se encuentra un poz
+
+En la simulación en COMSOL, el parámetro de barrido utilizado es $x_{\text{imp1}}$ (la posición en el eje $X$ de una de las impurezas/donadores respecto al centro). Por lo tanto, la distancia física real entre los dos donadores está dada por:
+\begin{equation}
+d = 2 \cdot x_{\text{imp1}}
+\end{equation}
+\textit{Nota:} Aunque en las leyendas de los gráficos exportados por COMSOL figura la etiqueta $x_{\text{imp1}}$, la variable física relevante analizada y graficada a lo largo de este reporte corresponde a la distancia total entre donadores $d$.
+
+\section{Curva de Energía vs. Distancia entre Donadores}
+
+Para evitar la compresión vertical de la escala (que ocurre a distancias muy pequeñas $d < 4.2\text{ nm}$ debido a la fuerte repulsión y confinamiento central), la curva de energía se grafica a partir de $d \ge 4.2\text{ nm}$. Esto permite apreciar con total claridad los mínimos y máximos locales de energía propia de los estados fundamentales.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{energia_vs_distancia_seleccionados.png}
+    \caption{\textbf{Energía de Estado Fundamental vs. Distancia entre Donadores} ($d \ge 4.2\text{ nm}$). Los puntos rojos señalan los 5 estados específicos representados en las secciones posteriores.}
+    \label{fig:energia_vs_distancia}
+\end{figure}
+
+En la Tabla \ref{tab:datos_estados} se detallan los valores numéricos de eigenvalue (valor propio), energía propia en eV y distancia entre donadores para los estados de interés analizados en el directorio \texttt{phi\_squared\_no\_deformation}.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Valores energéticos de los estados fundamentales seleccionados.}}
+\label{tab:datos_estados}
+\vspace{0.3em}
+\begin{tabular}{ccccc}
+\toprule
+$x_{\text{imp1}}$ (nm) & $d$ (nm) & Valor propio & Energía propia (eV) & Característica del Estado \\
+\midrule
+7.1 & 14.2 & 0.030810 & 0.038671 & Mínimo local en anillo interior \\
+9.1 & 18.2 & 0.036812 & 0.042945 & Máximo local (barrera inter-anillo) \\
+17.1 & 34.2 & 0.013707 & 0.016971 & Descenso hacia el anillo exterior \\
+20.1 & 40.2 & 0.003725 & 0.006502 & Mínimo de energía absoluto \\
+23.1 & 46.2 & 0.017427 & 0.019843 & Recuperación energética posterior \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+\section{Representación Espacial de Potenciales y Densidades de Probabilidad}
+
+Para maximizar la visibilidad y resolución de los detalles cuantitativos, las imágenes de cada estado se organizan en dos renglones:
+\begin{itemize}
+    \item \textbf{Primer renglón (Potenciales):} Cortes del potencial en los planos $XY$ y $XZ$ colocados lado a lado.
+    \item \textbf{Segundo renglón (Densidad de Probabilidad):} Distribución de probabilidad $|\psi|^2$ ampliada y centrada en su propia fila.
+\end{itemize}
+
+\subsection{\texorpdfstring{Distancia $d = 14.2\text{ nm}$ ($x_{\text{imp1}} = 7.1\text{ nm}$)}{Distancia d = 14.2 nm (x_imp1 = 7.1 nm)}}
+\textbf{Energía de Estado Fundamental:} $E_0 = 0.038671\text{ eV}$ (Valor propio: $0.030810$).
+A esta distancia, la densidad de probabilidad permanece mayoritariamente localizada en la zona del anillo interior debido a la presencia de los núcleos donadores.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xy_d=14.2.png}
+    \caption{Potencial $XY$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xz_d=14.2.png}
+    \caption{Potencial $XZ$}
+\end{subfigure}
+
+\vspace{0.8em}
+
+\begin{subfigure}[b]{0.72\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/phi_squared_d=14.2.png}
+    \caption{Densidad de Probabilidad $|\psi|^2$}
+\end{subfigure}
+\caption{Distribución de potencial y densidad $|\psi|^2$ para $d = 14.2\text{ nm}$.}
+\label{fig:d14_2}
+\end{figure}
+
+\newpage
+
+\subsection{\texorpdfstring{Distancia $d = 18.2\text{ nm}$ ($x_{\text{imp1}} = 9.1\text{ nm}$)}{Distancia d = 18.2 nm (x_imp1 = 9.1 nm)}}
+\textbf{Energía de Estado Fundamental:} $E_0 = 0.042945\text{ eV}$ (Valor propio: $0.036812$).
+Corresponde a un máximo de energía en el barrido donde los donadores atraviesan la región de barrera entre los dos anillos concéntricos.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xy_d=18.2.png}
+    \caption{Potencial $XY$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xz_d=18.2.png}
+    \caption{Potencial $XZ$}
+\end{subfigure}
+
+\vspace{0.8em}
+
+\begin{subfigure}[b]{0.72\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/phi_squared_d=18.2.png}
+    \caption{Densidad de Probabilidad $|\psi|^2$}
+\end{subfigure}
+\caption{Distribución de potencial y densidad $|\psi|^2$ para $d = 18.2\text{ nm}$.}
+\label{fig:d18_2}
+\end{figure}
+
+\newpage
+
+\subsection{\texorpdfstring{Distancia $d = 34.2\text{ nm}$ ($x_{\text{imp1}} = 17.1\text{ nm}$)}{Distancia d = 34.2 nm (x_imp1 = 17.1 nm)}}
+\textbf{Energía de Estado Fundamental:} $E_0 = 0.016971\text{ eV}$ (Valor propio: $0.013707$).
+Los donadores ingresan a la región del anillo exterior. La energía disminuye considerablemente al extenderse la función de onda a un volumen de delocalización mayor.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xy_d=34.2.png}
+    \caption{Potencial $XY$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xz_d=34.2.png}
+    \caption{Potencial $XZ$}
+\end{subfigure}
+
+\vspace{0.8em}
+
+\begin{subfigure}[b]{0.72\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/phi_squared_d=34.2.png}
+    \caption{Densidad de Probabilidad $|\psi|^2$}
+\end{subfigure}
+\caption{Distribución de potencial y densidad $|\psi|^2$ para $d = 34.2\text{ nm}$.}
+\label{fig:d34_2}
+\end{figure}
+
+\newpage
+
+\subsection{\texorpdfstring{Distancia $d = 40.2\text{ nm}$ ($x_{\text{imp1}} = 20.1\text{ nm}$)}{Distancia d = 40.2 nm (x_imp1 = 20.1 nm)}}
+\textbf{Energía de Estado Fundamental:} $E_0 = 0.006502\text{ eV}$ (Valor propio: $0.003725$).
+Este estado representa el \textbf{mínimo global de energía} del sistema en el barrido paramétrico ($E \approx 6.5\text{ meV}$). La densidad de probabilidad exhibe máxima estabilidad acumulándose en los pozos del anillo exterior.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xy_d=40.2.png}
+    \caption{Potencial $XY$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xz_d=40.2.png}
+    \caption{Potencial $XZ$}
+\end{subfigure}
+
+\vspace{0.8em}
+
+\begin{subfigure}[b]{0.72\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/phi_squared_d=40.2.png}
+    \caption{Densidad de Probabilidad $|\psi|^2$}
+\end{subfigure}
+\caption{Distribución de potencial y densidad $|\psi|^2$ para $d = 40.2\text{ nm}$.}
+\label{fig:d40_2}
+\end{figure}
+
+\newpage
+
+\subsection{\texorpdfstring{Distancia $d = 46.2\text{ nm}$ ($x_{\text{imp1}} = 23.1\text{ nm}$)}{Distancia d = 46.2 nm (x_imp1 = 23.1 nm)}}
+\textbf{Energía de Estado Fundamental:} $E_0 = 0.019843\text{ eV}$ (Valor propio: $0.017427$).
+A distancias mayores que la zona óptima del anillo exterior, la energía del sistema vuelve a incrementarse debido a los límites de confinamiento exterior del dispositivo.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xy_d=46.2.png}
+    \caption{Potencial $XY$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/potential_xz_d=46.2.png}
+    \caption{Potencial $XZ$}
+\end{subfigure}
+
+\vspace{0.8em}
+
+\begin{subfigure}[b]{0.72\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{phi_squared_no_deformation/phi_squared_d=46.2.png}
+    \caption{Densidad de Probabilidad $|\psi|^2$}
+\end{subfigure}
+\caption{Distribución de potencial y densidad $|\psi|^2$ para $d = 46.2\text{ nm}$.}
+\label{fig:d46_2}
+\end{figure}
+
+\end{document}
